@@ -1,0 +1,78 @@
+<style>
+#kill,#login,#dl,#tokForm,[data-act]{display:none!important}
+body:not(.ctl) .lv{pointer-events:none!important}body:not(.ctl) .lv.off,body:not(.ctl) .lv button{display:none!important}
+#viewbar{position:sticky;bottom:0;z-index:50;padding:8px 14px;text-align:center;font-size:13px;font-weight:500;line-height:1.4;background:#101828;color:#fff}
+#viewbar.old{background:#B42318}
+#ctl{border:0;border-radius:16px;padding:24px;width:min(400px,calc(100vw - 32px));color:#101828;background:#fff;box-shadow:0 24px 60px rgba(16,24,40,.3)}
+#ctl::backdrop{background:rgba(16,24,40,.45)}
+#ctl h2{margin:0 0 6px;font-size:19px}#ctl p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#475467}
+#ctl input{width:100%;box-sizing:border-box;padding:11px 12px;font:inherit;font-size:16px;border:1px solid #98A2B3;border-radius:10px}
+#ctl div{display:flex;flex-direction:row-reverse;gap:10px;justify-content:flex-start;margin-top:16px}
+#ctl button{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid #D0D5DD;background:#fff;color:#101828;cursor:pointer}
+#ctl button[value=ok]{background:#2340C8;border-color:#2340C8;color:#fff}
+#ctl :focus-visible{outline:3px solid #9DB0FF;outline-offset:2px}
+</style>
+<div id="viewbar">View only</div>
+<dialog id="ctl" aria-labelledby="ctlh"><form method="dialog"><h2 id="ctlh">Control password</h2><p id="ctlwhat"></p>
+<input id="ctlp" type="password" autocomplete="off" aria-label="Control password"><div><button value="ok">Change it</button><button value="no" formnovalidate>Cancel</button></div></form></dialog>
+<script>
+(() => {
+  const el = id => document.getElementById(id), bar = el('viewbar'), real = window.fetch.bind(window), te = new TextEncoder();
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), sleep = ms => new Promise(r => setTimeout(r, ms));
+  const out = (code, body) => new Response(JSON.stringify(body), { status: code, headers: { 'Content-Type': 'application/json' } });
+  const ago = s => (s < 90 ? s + ' seconds' : s < 5400 ? Math.round(s / 60) + ' minutes' : Math.round(s / 3600) + ' hours');
+  let can = false, key = null, used = 0, busy = false;
+
+  async function age() {
+    let t, bad = true;
+    try {
+      const j = await (await real('/age', { cache: 'no-store' })).json(), fresh = j.age != null && j.age <= 150;
+      can = !!j.control && fresh; const first = can ? 'You can move the stop and target of an open trade.' : 'View only.';
+      if (j.age == null) t = 'Waiting for your server (up to a minute). At night, 11 PM to 8 AM, nothing is sent.';
+      else if (!fresh) t = `View only. Old picture: last update ${ago(j.age)} ago. Your server may be off, or it is night (11 PM to 8 AM).`;
+      else { t = `${first} Updated ${ago(j.age)} ago${j.old ? '. This page is an older version: push QuantBlock-LiveView to GitHub again' : ''}`; bad = false; }
+    } catch { t = 'This page cannot be reached right now'; can = false; }
+    if (bar.textContent !== t) bar.textContent = t;
+    bar.classList.toggle('old', bad); document.body.classList.toggle('ctl', can);
+  }
+  age(); setInterval(age, 5000);
+
+  /** The control password, asked once and forgotten after 30 minutes without a change. Only the key made from it is kept, in this tab. */
+  async function getKey(what) {
+    if (key && Date.now() - used < 30 * 60000) return key;
+    key = null; const d = el('ctl'); el('ctlwhat').textContent = what; el('ctlp').value = ''; d.returnValue = 'no';
+    const pass = await new Promise(done => { d.addEventListener('close', () => done(d.returnValue === 'ok' ? el('ctlp').value : null), { once: true }); d.showModal(); el('ctlp').focus(); });
+    el('ctlp').value = ''; if (!pass) return null;
+    const raw = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return (key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: te.encode('quantblock-live-view-1'), iterations: 210000, hash: 'SHA-256' }, raw, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']));
+  }
+  async function change(book, n, body) {
+    if (!can) return out(403, { error: 'This page is view only right now' });
+    if (busy) return out(409, { error: 'The last change is still being sent' });
+    busy = true;
+    try {
+      const kind = 'stop' in body ? 'stop' : 'target', price = body[kind], was = LV ? LV[kind] ?? null : null;      // the line as you saw it
+      const k = await getKey(price == null ? `Remove the target of ${body.symbol}` : `${body.symbol}: move the ${kind} to ${price}`);
+      if (!k) return out(400, { error: 'Cancelled. Nothing was changed.' });
+      if (!S || !S.control || !S.control.on) return out(403, { error: 'Your server does not take changes right now' });
+      const id = hex(crypto.getRandomValues(new Uint8Array(12))), msg = JSON.stringify({ id, nonce: S.control.nonce, book, n, symbol: body.symbol, kind, price, was });
+      const r = await real('/command', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Live-View': '1' }, body: JSON.stringify({ msg, sig: hex(await crypto.subtle.sign('HMAC', k, te.encode(msg))) }) });
+      if (!r.ok) return out(r.status, await r.json().catch(() => ({ error: 'Not sent' })));
+      for (const end = Date.now() + 25000; Date.now() < end;) {
+        await sleep(700);
+        const s = await real('/api/status', { cache: 'no-store' }).then(x => x.json()).catch(() => null), a = s && s.control && s.control.results.find(x => x.id === id);
+        if (!a) continue;
+        if (a.ok) { used = Date.now(); return out(200, { ok: true }); }
+        if (/control password/i.test(a.error)) key = null;
+        return out(400, { error: a.error });
+      }
+      return out(504, { error: 'No answer from your server, so it is not sure if this was done. Look at the line before you try again.' });
+    } finally { busy = false; }
+  }
+  // the page's own code calls /api/levels/<book>/<n>, as on the server; here that becomes a signed change
+  window.fetch = (u, o) => {
+    const m = String(u).match(/^\/api\/levels\/([a-z0-9]+)\/(\d+)$/);
+    return m && o && o.method === 'POST' ? change(m[1], Number(m[2]), JSON.parse(o.body)) : real(u, o);
+  };
+})();
+</script>

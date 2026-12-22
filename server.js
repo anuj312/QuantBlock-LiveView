@@ -1,14 +1,18 @@
 'use strict';
 /**
- * QuantBlock Live View: shows the Live Trader's page on Render, to look at only.
+ * QuantBlock Live View: shows the Live Trader's page on Render.
  *
- *   Live Trader (your server)  -- sends the page and its numbers -->  this app (Render)  <-- you, any browser + password
+ *   Live Trader (your server)  -- sends the page's numbers -->  this app (Render)  <-- you, any browser + password
  *
- * This app never talks to Kite or to your server, holds no Kite keys and has no way to send anything back to the Live Trader,
- * so nothing here can place, change or close a trade. It keeps only the latest picture, in memory.
+ * This app never talks to Kite and never calls your server. It keeps only the latest numbers, in memory.
  *
- *   VIEW_PASSWORD   what you type in the browser (10 characters or more; the user name can be anything)
+ * View only, except: when the Live Trader has a CONTROL_PASSWORD, the stop and the target of an open trade can be dragged. The
+ * browser signs that change with the control password; this app does not know the password, it only hands the signed change to
+ * the Live Trader the next time that one sends its numbers, and the Live Trader checks it (its lib/remote.js).
+ *
+ *   VIEW_PASSWORD   what you type in the browser to see the page (10 characters or more; the user name can be anything)
  *   PUSH_KEY        shared with the Live Trader (VIEW_KEY in its .env), 24 characters or more
+ *   public/index.html is a copy of the Live Trader's own page
  */
 const http = require('http');
 const fs = require('fs');
@@ -20,26 +24,16 @@ const sha = s => crypto.createHash('sha256').update(String(s)).digest();
 const same = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
 const MAX_PUSH = 1024 * 1024, MAX_JSON = 6 * 1024 * 1024, WINDOW = 10 * 60000, MAX_WRONG = 10, MAX_WRONG_ALL = 200;
 
-// added to the Live Trader's page: no buttons that act, no dragging, and a line that says how old the picture is
-const VIEW_ONLY = `<style>
-#kill,#login,#dl,#tokForm,[data-act],.lv.off,.lv button{display:none!important}.lv{pointer-events:none!important}
-#viewbar{position:sticky;bottom:0;z-index:50;padding:8px 14px;text-align:center;font:500 13px/1.4 inherit;font-family:inherit;background:#101828;color:#fff}
-#viewbar.old{background:#B42318}
-</style><div id="viewbar" role="status">View only</div><script>
-(()=>{const b=document.getElementById('viewbar');
-const ago=s=>s<90?s+' seconds':s<5400?Math.round(s/60)+' minutes':Math.round(s/3600)+' hours';
-async function f(){let t,o=true;try{const r=await fetch('/age',{cache:'no-store'});const j=await r.json();
-if(j.age==null)t='Waiting for the first update from your server (up to a minute). At night, 11 PM to 8 AM, nothing is sent.';
-else if(j.age>150)t='View only. Old picture: last update '+ago(j.age)+' ago. Your server may be off, or it is night (11 PM to 8 AM).';
-else{t='View only. Updated '+ago(j.age)+' ago';o=false}}catch{t='This page cannot be reached right now'}
-if(b.textContent!==t)b.textContent=t;b.classList.toggle('old',o)}
-f();setInterval(f,5000)})();
-</script>`;
+const PAGE = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8'), ADD = fs.readFileSync(path.join(__dirname, 'public', 'add.html'), 'utf8');
+const PAGE_HASH = crypto.createHash('sha256').update(PAGE).digest('hex').slice(0, 16);
+const HTML = zlib.gzipSync(PAGE.replace(/<\/body>(?![\s\S]*<\/body>)/, () => ADD + '</body>'));
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+const CMD_MS = 15000, FRESH_MS = 20000, MAX_CMD_MIN = 30;
 
 function createApp({ password, pushKey, now = Date.now }) {
   if (!password || password.length < 10) throw new Error('VIEW_PASSWORD is missing or shorter than 10 characters');
   if (!pushKey || pushKey.length < 24) throw new Error('PUSH_KEY is missing or shorter than 24 characters');
-  let status = null, at = 0, page = null, pageHash = '', lastView = 0;
+  let status = null, at = 0, control = false, old = false, lastView = 0, queue = [], sent = [];
   const wrong = new Map();                                     // address -> times of wrong passwords or keys
   let wrongAll = [];
 
@@ -63,12 +57,25 @@ function createApp({ password, pushKey, now = Date.now }) {
     let d;
     try { d = JSON.parse(zlib.gunzipSync(Buffer.concat(parts), { maxOutputLength: MAX_JSON }).toString()); } catch { return reply(res, 400, { error: 'not readable' }); }
     if (!d || typeof d.status !== 'object' || !d.status) return reply(res, 400, { error: 'no status' });
-    if (typeof d.page === 'string' && d.page.includes('</body>')) {
-      const i = d.page.lastIndexOf('</body>');
-      page = zlib.gzipSync(d.page.slice(0, i) + VIEW_ONLY + d.page.slice(i)); pageHash = String(d.pageHash || '');
-    }
     status = zlib.gzipSync(JSON.stringify({ ...d.status, csrf: '' })); at = now();
-    return reply(res, 200, { ok: true, needPage: !page || pageHash !== String(d.pageHash || ''), viewing: now() - lastView < 20000 });
+    control = !!(d.status.control && d.status.control.on); old = !!d.pageHash && d.pageHash !== PAGE_HASH;
+    const commands = queue.filter(c => now() - c.at < CMD_MS).map(({ msg, sig }) => ({ msg, sig })); queue = [];      // each is handed over once
+    return reply(res, 200, { ok: true, viewing: now() - lastView < 20000, commands });
+  }
+
+  /** A signed stop/target change from the browser: only its shape can be checked here, the Live Trader checks the signature. */
+  async function command(req, res) {
+    // a request from another web site cannot carry this header, so your saved password cannot be used from there
+    if (req.headers['x-live-view'] !== '1' || (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host)) { req.resume(); return reply(res, 403, { error: 'Open the page itself to do this' }); }
+    let body = ''; for await (const c of req) { body += c; if (body.length > 2000) return reply(res, 413, { error: 'too big' }, undefined, { Connection: 'close' }); }
+    let d; try { d = JSON.parse(body); } catch { d = null; }
+    if (!d || typeof d.msg !== 'string' || d.msg.length > 600 || !/^[0-9a-f]{64}$/.test(d.sig || '')) return reply(res, 400, { error: 'not readable' });
+    if (!control) return reply(res, 403, { error: 'Moving the stop or target from here is switched off' });
+    if (now() - at > FRESH_MS) return reply(res, 409, { error: 'Your server is not answering right now. Nothing was changed.' });
+    sent = sent.filter(t => now() - t < 60000);
+    if (queue.length >= 5 || sent.length >= MAX_CMD_MIN) return reply(res, 429, { error: 'Too many changes, wait a moment' });
+    sent.push(now()); queue.push({ msg: d.msg, sig: d.sig, at: now() });
+    return reply(res, 202, { ok: true });
   }
 
   return http.createServer(async (req, res) => {
@@ -82,12 +89,13 @@ function createApp({ password, pushKey, now = Date.now }) {
         if (pass != null) miss(req);
         return reply(res, 401, 'Password required', 'text/plain', { 'WWW-Authenticate': 'Basic realm="QuantBlock Live View", charset="UTF-8"' });
       }
+      if (p === '/command' && req.method === 'POST') return await command(req, res);
       if (req.method !== 'GET' && req.method !== 'HEAD') return reply(res, 403, { error: 'This page is view only' });
-      if (p === '/age') { lastView = now(); return reply(res, 200, { age: at ? Math.round((now() - at) / 1000) : null }); }
+      if (p === '/age') { lastView = now(); return reply(res, 200, { age: at ? Math.round((now() - at) / 1000) : null, control, old }); }
       if (p === '/api/status') { lastView = now(); return status ? zipped(req, res, status, 'application/json; charset=utf-8') : reply(res, 503, { error: 'no data yet' }); }
       if (p === '/') {
         lastView = now();
-        if (page) return zipped(req, res, page, 'text/html; charset=utf-8');
+        if (status) { res.setHeader('Content-Security-Policy', CSP); return zipped(req, res, HTML, 'text/html; charset=utf-8'); }
         return reply(res, 200, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="5"><title>Live View</title><body style="font:16px/1.5 system-ui;margin:15vh auto;max-width:30em;padding:0 20px"><h1 style="font-size:22px">Waiting for your server</h1><p>The Live Trader sends its first picture within a minute. This page opens by itself when it arrives.</p><p>Nothing is sent at night, from 11 PM to 8 AM.</p>', 'text/html; charset=utf-8');
       }
       const font = p.match(/^\/fonts\/([a-z0-9-]+\.woff2)$/), file = font && path.join(__dirname, 'public', 'fonts', font[1]);

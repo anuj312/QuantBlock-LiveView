@@ -1,7 +1,10 @@
 # QuantBlock Live View
 
-Shows the Live Trader's page in any browser. **View only.** The Live Trader stays on your server and sends this app a copy
-of the page. This app holds no Kite keys, never contacts your server, and cannot place, change or close a trade.
+Shows the Live Trader's page in any browser. The Live Trader stays on your server and sends this app its numbers. This app holds
+no Kite keys and never contacts your server.
+
+**View only, unless you switch on dragging the stop and target** of an open trade (below). It can never open a trade, use the
+kill switch or log in to Kite.
 
 ## Set it up once
 
@@ -20,6 +23,19 @@ of the page. This app holds no Kite keys, never contacts your server, and cannot
    ```
 
 Open the `onrender.com` address: any user name, and your `VIEW_PASSWORD`.
+
+## Drag the stop and target here too
+
+```
+ssh -t root@YOUR_SERVER_IP "bash /opt/QuantBlock-LiveTrader/tools/live-view.sh control"
+```
+Choose a second password, different from `VIEW_PASSWORD`. The page asks for it at the first change and forgets it after 30 minutes.
+Render never gets it: your browser signs the change and your server checks it. The stop cannot go further away than the
+strategy's first stop. Five wrong passwords lock changes for ten minutes. Back to view only: the same command with `control off`.
+
+## After an update of the Live Trader's page
+
+`public/index.html` is a copy of it. The bar at the bottom says so when it is older: copy it again and `git push`.
 
 ## Good to know
 
