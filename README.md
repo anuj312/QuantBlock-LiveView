@@ -39,7 +39,7 @@ strategy's first stop. Five wrong passwords lock changes for ten minutes. Back t
 
 ## Good to know
 
-- Pictures are sent from 8 AM to 11 PM. At night Render's free app sleeps, and opening it takes about a minute.
+- The page is sent from 9 AM to 4 PM, India time. Outside that Render's free app sleeps, and opening it takes about a minute.
 - Every 2 seconds while somebody is looking, every 10 seconds in market hours otherwise, else once a minute.
 - The line at the bottom says how old the picture is. Red = old: do not trust it, look in Kite.
 - Ten wrong passwords lock that address out for ten minutes.

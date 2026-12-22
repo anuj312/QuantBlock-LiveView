@@ -28,8 +28,8 @@ body:not(.ctl) .lv{pointer-events:none!important}body:not(.ctl) .lv.off,body:not
     try {
       const j = await (await real('/age', { cache: 'no-store' })).json(), fresh = j.age != null && j.age <= 150;
       can = !!j.control && fresh; const first = can ? 'You can move the stop and target of an open trade.' : 'View only.';
-      if (j.age == null) t = 'Waiting for your server (up to a minute). At night, 11 PM to 8 AM, nothing is sent.';
-      else if (!fresh) t = `View only. Old picture: last update ${ago(j.age)} ago. Your server may be off, or it is night (11 PM to 8 AM).`;
+      if (j.age == null) t = 'Waiting for your server (up to a minute). It normally sends from 9 AM to 4 PM.';
+      else if (!fresh) t = `View only. Old picture: last update ${ago(j.age)} ago. Your server may be off, or it is outside 9 AM to 4 PM.`;
       else { t = `${first} Updated ${ago(j.age)} ago${j.old ? '. This page is an older version: push QuantBlock-LiveView to GitHub again' : ''}`; bad = false; }
     } catch { t = 'This page cannot be reached right now'; can = false; }
     if (bar.textContent !== t) bar.textContent = t;
