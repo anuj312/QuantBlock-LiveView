@@ -1,16 +1,16 @@
 <style>
 #kill,#login,#dl,#tokForm,[data-act]{display:none!important}
 body:not(.ctl) .lv{pointer-events:none!important}body:not(.ctl) .lv.off,body:not(.ctl) .lv button{display:none!important}
-#viewbar{position:sticky;bottom:0;z-index:50;padding:8px 14px;text-align:center;font-size:13px;font-weight:500;line-height:1.4;background:#101828;color:#fff}
+#viewbar{position:sticky;bottom:0;z-index:50;padding:8px 14px;text-align:center;font-size:13px;font-weight:500;line-height:1.4;background:#101828;color:#fff;border-top:1px solid var(--rule)}
 #viewbar.old{background:#B42318}
-#ctl{border:0;border-radius:16px;padding:24px;width:min(400px,calc(100vw - 32px));color:#101828;background:#fff;box-shadow:0 24px 60px rgba(16,24,40,.3)}
-#ctl::backdrop{background:rgba(16,24,40,.45)}
-#ctl h2{margin:0 0 6px;font-size:19px}#ctl p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#475467}
-#ctl input{width:100%;box-sizing:border-box;padding:11px 12px;font:inherit;font-size:16px;border:1px solid #98A2B3;border-radius:10px}
+#ctl{border:0;border-radius:16px;padding:24px;width:min(400px,calc(100vw - 32px));color:var(--ink);background:var(--sheet);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#ctl::backdrop{background:rgba(8,12,20,.6)}
+#ctl h2{margin:0 0 6px;font-size:19px}#ctl p{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--graphite)}
+#ctl input{width:100%;box-sizing:border-box;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--faint);border-radius:10px}
 #ctl div{display:flex;flex-direction:row-reverse;gap:10px;justify-content:flex-start;margin-top:16px}
-#ctl button{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid #D0D5DD;background:#fff;color:#101828;cursor:pointer}
-#ctl button[value=ok]{background:#2340C8;border-color:#2340C8;color:#fff}
-#ctl :focus-visible{outline:3px solid #9DB0FF;outline-offset:2px}
+#ctl button{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+#ctl button[value=ok]{background:var(--carbon-fill);border-color:var(--carbon-fill);color:#fff}
+#ctl :focus-visible{outline:3px solid var(--carbon);outline-offset:2px}
 </style>
 <div id="viewbar">View only</div>
 <dialog id="ctl" aria-labelledby="ctlh"><form method="dialog"><h2 id="ctlh">Control password</h2><p id="ctlwhat"></p>

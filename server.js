@@ -96,7 +96,7 @@ function createApp({ password, pushKey, now = Date.now }) {
       if (p === '/') {
         lastView = now();
         if (status) { res.setHeader('Content-Security-Policy', CSP); return zipped(req, res, HTML, 'text/html; charset=utf-8'); }
-        return reply(res, 200, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="5"><title>Live View</title><body style="font:16px/1.5 system-ui;margin:15vh auto;max-width:30em;padding:0 20px"><h1 style="font-size:22px">Waiting for your server</h1><p>The Live Trader sends its first picture within a minute. This page opens by itself when it arrives.</p><p>Your server normally sends it from 9 AM to 4 PM, India time.</p>', 'text/html; charset=utf-8');
+        return reply(res, 200, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="5"><meta name="color-scheme" content="light dark"><title>Live View</title><body style="font:16px/1.5 system-ui;margin:15vh auto;max-width:30em;padding:0 20px"><h1 style="font-size:22px">Waiting for your server</h1><p>The Live Trader sends its first picture within a minute. This page opens by itself when it arrives.</p><p>Your server normally sends it from 9 AM to 4 PM, India time.</p>', 'text/html; charset=utf-8');
       }
       const font = p.match(/^\/fonts\/([a-z0-9-]+\.woff2)$/), file = font && path.join(__dirname, 'public', 'fonts', font[1]);
       if (file && fs.existsSync(file)) return reply(res, 200, fs.readFileSync(file), 'font/woff2', { 'Cache-Control': 'private, max-age=31536000, immutable' });

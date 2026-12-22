@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuantBlock Live Trader</title>
+<script>
+  /* dark or light: what you chose with the button, else what the computer uses. Set before the page is drawn, so it does not flash */
+  (() => {
+    const dark = matchMedia('(prefers-color-scheme: dark)'), saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+    const set = () => { const v = saved(); document.documentElement.dataset.theme = v === 'dark' || v === 'light' ? v : dark.matches ? 'dark' : 'light'; };
+    set(); dark.addEventListener('change', set); addEventListener('storage', set);
+  })();
+</script>
 <style>
   /* Schibsted Grotesk (SIL Open Font License), bundled so the page works offline */
   @font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-display: swap; font-weight: 400 900;
@@ -27,6 +35,27 @@
     --loss-wash: rgba(209,52,74,.07);
     --carbon-wash: rgba(35,64,200,.08);
     --r: 14px;
+    /* fills that carry white text, and the odd shades: named, so dark mode can change them */
+    --loss-fill: #D1344A; --loss-fill-2: #B12A3E; --profit-fill: #0A8A55; --profit-fill-2: #087447; --carbon-fill: #2340C8;
+    --btn: #121C2B; --btn-2: #24324A; --tip: #121C2B;
+    --bar: rgba(242,244,247,.88); --pill: #E4E8EE; --meter: #B9C2CF; --grid: #EEF1F5; --before: #A7B0BD; --zero: #C9D0DA;
+    --loss-ink: #8E1E30; --warn: #FFF4D6; --warn-ink: #6B4E00;
+    --hover: rgba(18,28,43,.025); --curve-wash: rgba(18,28,43,.045); --live-halo: rgba(35,64,200,.14);
+    --sheet-shadow: rgba(18,28,43,.28);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --paper: #0F1622; --sheet: #182131; --ink: #E8EDF4; --graphite: #A5B1C2; --faint: #8390A3;
+    --rule: #2B374A; --rule-soft: #243043;
+    --profit: #3FCB8D; --loss: #F47C8A; --carbon: #8FA6FF;
+    --profit-wash: rgba(63,203,141,.12); --loss-wash: rgba(244,124,138,.13); --carbon-wash: rgba(143,166,255,.14);
+    --loss-fill: #C9324A; --loss-fill-2: #DB4259; --profit-fill: #0A8352; --profit-fill-2: #0C9660; --carbon-fill: #3D5CE6;
+    --btn: #2F3E56; --btn-2: #3B4D69; --tip: #34445E;
+    --bar: rgba(15,22,34,.88); --pill: #222D3F; --meter: #4A5A72; --grid: #222D3F; --before: #6B7A90; --zero: #3A485E;
+    --loss-ink: #FFB3BC; --warn: #3A2F12; --warn-ink: #FFDF8F;
+    --hover: rgba(232,237,244,.035); --curve-wash: rgba(232,237,244,.06); --live-halo: rgba(143,166,255,.2);
+    --sheet-shadow: rgba(0,0,0,.6);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -37,7 +66,7 @@
   .up { color: var(--profit); } .dn { color: var(--loss); } .mut { color: var(--graphite); }
 
   /* ---------- top bar ---------- */
-  .bar { position: sticky; top: 0; z-index: 5; background: rgba(242,244,247,.88); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--rule); }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bar); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--rule); }
   .bar-in { max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 22px; }
   .brand { font-weight: 800; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
   .brand span { font-weight: 500; color: var(--graphite); }
@@ -50,45 +79,45 @@
   .grow { flex: 1; }
   .clock { font-size: 14px; color: var(--graphite); white-space: nowrap; }
   .clock b { color: var(--ink); font-weight: 600; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 inherit; font-family: inherit; color: #fff; background: var(--ink); border: 0; border-radius: 10px; padding: 11px 16px; text-decoration: none; white-space: nowrap; }
-  .btn:hover { background: #24324A; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 inherit; font-family: inherit; color: #fff; background: var(--btn); border: 0; border-radius: 10px; padding: 11px 16px; text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: var(--btn-2); }
   .btn svg { width: 15px; height: 15px; }
 
   main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 64px; }
-  .parts { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 18px; background: #E4E8EE; border-radius: 12px; }
+  .parts { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 18px; background: var(--pill); border-radius: 12px; }
   .parts button { font: 600 15px/1 inherit; font-family: inherit; color: var(--graphite); background: transparent; border: 0; border-radius: 9px; padding: 10px 16px; cursor: pointer; display: inline-flex; align-items: baseline; gap: 10px; }
   .parts button span { font-weight: 500; font-size: 13px; }
   .parts button[aria-selected="true"] { color: var(--ink); background: var(--sheet); box-shadow: 0 1px 2px rgba(18,28,43,.12); }
   .parts button[aria-selected="true"] span.up { color: var(--profit); } .parts button[aria-selected="true"] span.dn { color: var(--loss); }
   .parts button:hover { color: var(--ink); }
-  .parts .flag { font-size: 12px; font-weight: 700; color: #fff; background: var(--carbon); border-radius: 6px; padding: 3px 7px; }
-  .parts .flag.red { background: var(--loss); }
+  .parts .flag { font-size: 12px; font-weight: 700; color: #fff; background: var(--carbon-fill); border-radius: 6px; padding: 3px 7px; }
+  .parts .flag.red { background: var(--loss-fill); }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 0 0 14px; }
   .two button { font: inherit; text-align: left; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 12px; padding: 11px 16px; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
   .two button[aria-pressed="true"] { background: var(--sheet); border-color: var(--ink); }
   .two .k { font-size: 13px; color: var(--graphite); grid-column: 1 / -1; }
   .two b { font-weight: 800; font-size: 17px; } .two .p { font-weight: 700; }
-  .drytag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--graphite); background: #E4E8EE; border-radius: 6px; padding: 3px 8px; margin: 0 0 12px; }
-  .drytag.live { color: #fff; background: var(--loss); }
+  .drytag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--graphite); background: var(--pill); border-radius: 6px; padding: 3px 8px; margin: 0 0 12px; }
+  .drytag.live { color: #fff; background: var(--loss-fill); }
   .cand .st { color: var(--graphite); font-size: 14px; } .cand .st.go { color: var(--ink); font-weight: 700; }
-  .problem { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: var(--loss-wash); color: #8E1E30; font-weight: 500; }
+  .problem { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: var(--loss-wash); color: var(--loss-ink); font-weight: 500; }
   .problem b { font-weight: 700; }
 
   .mode { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
-  .mode.live { color: #fff; background: var(--loss); }
-  .mode.dry { color: var(--graphite); background: #E4E8EE; }
+  .mode.live { color: #fff; background: var(--loss-fill); }
+  .mode.dry { color: var(--graphite); background: var(--pill); }
   .btn.ghost { color: var(--ink); background: transparent; border: 1px solid var(--rule); }
-  .btn.ghost:hover { background: #E9EDF2; }
+  .btn.ghost:hover { background: var(--rule-soft); }
   .btn.kill { color: var(--loss); background: transparent; border: 1.5px solid var(--loss); }
-  .btn.kill:hover, .btn.kill.armed { color: #fff; background: var(--loss); }
-  .btn.go { background: var(--profit); font-size: 16px; padding: 15px 24px; }
-  .btn.go:hover { background: #087447; }
-  .btn.go.short { background: var(--loss); } .btn.go.short:hover { background: #B12A3E; }
+  .btn.kill:hover, .btn.kill.armed { color: #fff; background: var(--loss-fill); }
+  .btn.go { background: var(--profit-fill); font-size: 16px; padding: 15px 24px; }
+  .btn.go:hover { background: var(--profit-fill-2); }
+  .btn.go.short { background: var(--loss-fill); } .btn.go.short:hover { background: var(--loss-fill-2); }
   .btn:disabled { opacity: .5; cursor: wait; }
   .problem .btn { margin-left: 12px; }
   .tok { display: inline-flex; gap: 8px; margin: 10px 0 0; width: 100%; }
-  .tok input { flex: 1; max-width: 420px; font: inherit; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; }
-  .notice { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: #FFF4D6; color: #6B4E00; font-weight: 500; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .tok input { flex: 1; max-width: 420px; font: inherit; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; color: var(--ink); background: var(--sheet); }
+  .notice { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: var(--warn); color: var(--warn-ink); font-weight: 500; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
   /* the 11:00 decision */
   .ask { padding: 34px 36px 32px; }
@@ -99,7 +128,7 @@
   .ask .left { font-size: 14px; color: var(--graphite); }
   .ask .left b { color: var(--ink); }
   .alert { padding: 30px 36px; background: var(--loss-wash); }
-  .alert h1 { color: #8E1E30; font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+  .alert h1 { color: var(--loss-ink); font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   .alert p { margin: 8px 0 18px; max-width: 80ch; }
 
   /* the orders at the exchange */
@@ -111,7 +140,7 @@
   .orders .s { font-size: 13px; color: var(--graphite); margin-top: 2px; }
 
   /* ---------- the day's sheet (the one bold element) ---------- */
-  .sheet { background: var(--sheet); border-radius: 20px; box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px rgba(18,28,43,.28); overflow: hidden; }
+  .sheet { background: var(--sheet); border-radius: 20px; box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px var(--sheet-shadow); overflow: hidden; }
   .head { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 30px 36px 8px; align-items: end; }
   .sym { font-size: 68px; line-height: .92; font-weight: 900; letter-spacing: -.035em; margin: 0; }
   .what { margin: 12px 0 0; font-size: 18px; font-weight: 500; }
@@ -132,14 +161,14 @@
   .lv::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed transparent; }
   .lv span { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; background: var(--c); border-radius: 8px; padding: 6px 10px; box-shadow: 0 1px 3px rgba(18,28,43,.25); }
   .lv span::before { content: "↕"; font-weight: 500; opacity: .85; }
-  .lv.stop { --c: var(--loss); } .lv.stop.locked, .lv.target { --c: var(--profit); }
-  .lv.target.off span { color: var(--profit); background: #fff; box-shadow: inset 0 0 0 1.5px var(--profit); }
+  .lv.stop { --c: var(--loss-fill); } .lv.stop.locked, .lv.target { --c: var(--profit-fill); }
+  .lv.target.off span { color: var(--profit); background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--profit); }
   .lv.drag { z-index: 3; } .lv.drag::before, .lv:focus-visible::before { border-color: var(--c); }
   .lv.stop:not(.drag)::before { border-color: var(--c); border-top: 1.5px solid var(--c); opacity: .55; }
   .lv.target:not(.off):not(.drag)::before { border-color: var(--profit); border-top-width: 1.5px; }
   .lv button { font: inherit; color: inherit; background: none; border: 0; padding: 4px; margin: -4px -6px -4px 0; cursor: pointer; }
   .lvbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 36px; border-top: 1px solid var(--rule-soft); font-size: 14px; }
-  .lvbar .btn { padding: 9px 14px; } .lvbar.bad { color: #8E1E30; background: var(--loss-wash); }
+  .lvbar .btn { padding: 9px 14px; } .lvbar.bad { color: var(--loss-ink); background: var(--loss-wash); }
   .nochart { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 14px; }
 
   .figs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--rule-soft); }
@@ -170,7 +199,7 @@
   .cand .n { color: var(--faint); font-size: 13px; }
   .cand .s { font-weight: 700; }
   .cand .meter { height: 8px; border-radius: 8px; background: var(--rule-soft); overflow: hidden; }
-  .cand .meter i { display: block; height: 100%; border-radius: 8px; background: #B9C2CF; }
+  .cand .meter i { display: block; height: 100%; border-radius: 8px; background: var(--meter); }
   .cand.top .meter i { background: var(--carbon); }
   .cand .c { text-align: right; font-weight: 700; }
   .cand .px { text-align: right; color: var(--graphite); }
@@ -211,7 +240,7 @@
   .ledger .net { font-weight: 800; font-size: 15px; }
   .ledger .why2 { color: var(--graphite); }
   .ledger .tip { text-decoration: underline dotted var(--faint); text-underline-offset: 3px; cursor: help; }
-  .ledger tbody tr:hover td { background: rgba(18,28,43,.025); }
+  .ledger tbody tr:hover td { background: var(--hover); }
   .empty { padding: 26px 0; color: var(--graphite); border-bottom: 1px solid var(--rule); }
   .scroll { overflow-x: auto; }
 
@@ -225,6 +254,11 @@
   .ev .t { color: var(--graphite); }
   .ev .e { font-weight: 700; }
   .rules { margin-top: 30px; font-size: 13px; color: var(--graphite); max-width: 92ch; line-height: 1.6; }
+
+  .theme { display: inline-grid; place-items: center; width: 40px; height: 38px; padding: 0; color: var(--graphite); background: transparent; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; }
+  .theme:hover { color: var(--ink); background: var(--rule-soft); }
+  .theme svg { width: 18px; height: 18px; } .theme .sun { display: none; }
+  :root[data-theme="dark"] .theme .sun { display: block; } :root[data-theme="dark"] .theme .moon { display: none; }
 
   @media (max-width: 1100px) {
     .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -255,7 +289,7 @@
     .ev { grid-template-columns: 70px 1fr; } .ev .d { grid-column: 1 / -1; }
   }
   @media (min-width: 1101px) { .figs.eight { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-  @media (max-width: 480px) { .brand span { display: none; } .bar-in { flex-wrap: wrap; } .bar-in .grow { flex-basis: 100%; height: 0; } .parts { display: flex; overflow-x: auto; } .parts button { flex: 0 0 auto; white-space: nowrap; padding: 10px 12px; } .sym { font-size: 38px; overflow-wrap: anywhere; } }
+  @media (max-width: 480px) { .brand span { display: none; } .bar-in { flex-wrap: wrap; } .bar-in .grow { flex-basis: 100%; height: 0; } .theme { margin-left: auto; } .bar-in .grow { order: 1; } #login, #kill, #dl { order: 2; } .parts { display: flex; overflow-x: auto; } .parts button { flex: 0 0 auto; white-space: nowrap; padding: 10px 12px; } .sym { font-size: 38px; overflow-wrap: anywhere; } }
   @media (prefers-reduced-motion: reduce) { .feed.ok i { animation: none; } }
 </style>
 </head>
@@ -267,6 +301,10 @@
     <div class="feed" id="feed"><i></i><span>Starting</span></div>
     <div class="grow"></div>
     <div class="clock" id="clock"></div>
+    <button class="theme" id="theme" type="button" aria-label="Dark mode" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
     <a class="btn ghost" id="login" href="/kite/login" hidden>Log in to Kite</a>
     <button class="btn kill" id="kill" type="button">Kill switch</button>
     <a class="btn" id="dl" href="/gapfade2-trades.xlsx" download aria-label="Download Excel">
@@ -599,14 +637,14 @@ function drawChart(s) {
   // hours grid and labels
   for (const h of narrow ? ['09:15', '11:00', '13:00', '15:30'] : ['09:15', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '15:30']) {
     const xx = x(istMs(ch.date, h));
-    svg.append(el('line', { x1: xx, x2: xx, y1: T, y2: H - B, stroke: '#EEF1F5', 'stroke-width': 1 }));
+    svg.append(el('line', { x1: xx, x2: xx, y1: T, y2: H - B, stroke: 'var(--grid)', 'stroke-width': 1 }));
     svg.append(el('text', { x: xx, y: H - 10, 'text-anchor': h === '09:15' ? 'start' : h === '15:30' ? 'end' : 'middle', class: 'ax' }, h.replace(/^0/, '')));
   }
   // the zone the trade is working in: from the entry to the exit / now, between the stop and the trailing line
   const band = (a, b, fill) => { const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b)); svg.append(el('rect', { x: xe, y: y1, width: Math.max(0, xEnd - xe), height: y2 - y1, fill })); };
-  band(ch.entryPrice, ch.initialStop, 'rgba(209,52,74,.06)');
-  if (ch.target) band(ch.entryPrice, ch.target, 'rgba(10,138,85,.05)');
-  if (ch.trailFrom != null) band(ch.entryPrice, ch.trailFrom, 'rgba(10,138,85,.06)');
+  band(ch.entryPrice, ch.initialStop, 'var(--loss-wash)');
+  if (ch.target) band(ch.entryPrice, ch.target, 'var(--profit-wash)');
+  if (ch.trailFrom != null) band(ch.entryPrice, ch.trailFrom, 'var(--profit-wash)');
 
   // entry level and the +1.5% line
   const tags = [];   // right-edge labels, placed at the end so they never overlap
@@ -614,9 +652,9 @@ function drawChart(s) {
     svg.append(el('line', { x1: xe, x2: W - R + 6, y1: y(v), y2: y(v), stroke: color, 'stroke-width': 1.2, 'stroke-dasharray': dash }));
     tags.push({ y: y(v), text: label, color: labelColor || color });
   };
-  hline(ch.entryPrice, '#121C2B', '2 4', `${px(ch.entryPrice)} entry`, '#121C2B');
-  if (ch.target) hline(ch.target, '#0A8A55', '6 4', `${px(ch.target)} target`);
-  if (ch.breakLevel) hline(ch.breakLevel, '#8D97A5', '1 4', `${px(ch.breakLevel)} break`);
+  hline(ch.entryPrice, 'var(--ink)', '2 4', `${px(ch.entryPrice)} entry`, 'var(--ink)');
+  if (ch.target) hline(ch.target, 'var(--profit)', '6 4', `${px(ch.target)} target`);
+  if (ch.breakLevel) hline(ch.breakLevel, 'var(--faint)', '1 4', `${px(ch.breakLevel)} break`);
 
   // the stop as a staircase: red while it is still a loss, green once it locks in a profit
   if (stops.length) {
@@ -624,8 +662,8 @@ function drawChart(s) {
     stops.forEach(([tm, v], i) => { const xx = Math.max(xe, x(tm)); if (i) pts.push([xx, y(stops[i - 1][1])]); pts.push([xx, y(v)]); });
     pts.push([xEnd, y(stops[stops.length - 1][1])]);
     const last = stops[stops.length - 1][1], locked = up * (last - ch.entryPrice) > 0;
-    svg.append(el('path', { d: 'M' + pts.map(p => p.join(',')).join('L'), fill: 'none', stroke: locked ? '#0A8A55' : '#D1344A', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
-    tags.push({ y: y(last), text: `${px(last)} stop`, color: locked ? '#0A8A55' : '#D1344A' });
+    svg.append(el('path', { d: 'M' + pts.map(p => p.join(',')).join('L'), fill: 'none', stroke: locked ? 'var(--profit)' : 'var(--loss)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+    tags.push({ y: y(last), text: `${px(last)} stop`, color: locked ? 'var(--profit)' : 'var(--loss)' });
   }
 
   // the price: grey before the entry, carbon blue while the trade is on
@@ -634,14 +672,14 @@ function drawChart(s) {
     const before = bars.filter(b => b[0] <= tEntry), during = bars.filter(b => b[0] >= tEntry - 60000 && (!tExit || b[0] <= tExit));
     const after = tExit ? bars.filter(b => b[0] >= tExit - 60000) : [];
     if (live && during.length) during.push([Math.max(tNow, during[during.length - 1][0]), live]);
-    seg(before, '#A7B0BD', 1.6);
-    seg(after, '#A7B0BD', 1.6);
+    seg(before, 'var(--before)', 1.6);
+    seg(after, 'var(--before)', 1.6);
     // a soft wash under the trade's own stretch
     if (during.length > 1) {
       const base = y(ch.entryPrice);
-      svg.append(el('path', { d: `M${x(during[0][0])},${base}L` + during.map(b => `${x(b[0]).toFixed(1)},${y(b[1]).toFixed(1)}`).join('L') + `L${x(during[during.length - 1][0])},${base}Z`, fill: 'rgba(35,64,200,.07)' }));
+      svg.append(el('path', { d: `M${x(during[0][0])},${base}L` + during.map(b => `${x(b[0]).toFixed(1)},${y(b[1]).toFixed(1)}`).join('L') + `L${x(during[during.length - 1][0])},${base}Z`, fill: 'var(--carbon-wash)' }));
     }
-    seg(during, '#2340C8', 2.4);
+    seg(during, 'var(--carbon)', 2.4);
   } else {
     box.querySelector('.nochart') || box.insertAdjacentHTML('beforeend', '<div class="nochart">The price line appears as minute candles come in.</div>');
   }
@@ -651,19 +689,19 @@ function drawChart(s) {
   // labels sit on the side the trade is NOT heading (below a long's entry, above a short's), left of the marker
   const mark = (t, v, fill, label, below) => {
     svg.append(el('line', { x1: x(t), x2: x(t), y1: T, y2: H - B, stroke: fill, 'stroke-width': 1, 'stroke-dasharray': '1 3', opacity: .7 }));
-    svg.append(el('circle', { cx: x(t), cy: y(v), r: 5.5, fill: '#fff', stroke: fill, 'stroke-width': 2.4 }));
+    svg.append(el('circle', { cx: x(t), cy: y(v), r: 5.5, fill: 'var(--sheet)', stroke: fill, 'stroke-width': 2.4 }));
     const room = x(t) - 10 > label.length * 7;   // not enough room on the left (narrow screens): put it on the right
-    const tx = el('text', { x: room ? x(t) - 10 : x(t) + 10, y: y(v) + (below ? 20 : -12), 'text-anchor': room ? 'end' : 'start', class: 'lab', fill, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 4, 'stroke-linejoin': 'round' }, label);
+    const tx = el('text', { x: room ? x(t) - 10 : x(t) + 10, y: y(v) + (below ? 20 : -12), 'text-anchor': room ? 'end' : 'start', class: 'lab', fill, 'paint-order': 'stroke', stroke: 'var(--sheet)', 'stroke-width': 4, 'stroke-linejoin': 'round' }, label);
     svg.append(tx);
   };
-  mark(tEntry, ch.entryPrice, '#121C2B', `${sideWord(ch.side, true)} ${hm(ch.entryTime)}`, up > 0);
-  if (tExit) mark(tExit, ch.exitPrice, ch.exitPrice && up * (ch.exitPrice - ch.entryPrice) >= 0 ? '#0A8A55' : '#D1344A', `Closed ${hm(ch.exitTime)}`, up > 0);
+  mark(tEntry, ch.entryPrice, 'var(--ink)', `${sideWord(ch.side, true)} ${hm(ch.entryTime)}`, up > 0);
+  if (tExit) mark(tExit, ch.exitPrice, ch.exitPrice && up * (ch.exitPrice - ch.entryPrice) >= 0 ? 'var(--profit)' : 'var(--loss)', `Closed ${hm(ch.exitTime)}`, up > 0);
   if (live) {
     const lx = x(Math.min(t1, Math.max(tNow, tEntry))), ly = y(live);
-    svg.append(el('circle', { cx: lx, cy: ly, r: 10, fill: 'rgba(35,64,200,.14)' }));
-    svg.append(el('circle', { cx: lx, cy: ly, r: 4.5, fill: '#2340C8' }));
-    svg.append(el('line', { x1: lx, x2: W - R + 6, y1: ly, y2: ly, stroke: '#2340C8', 'stroke-width': 1, opacity: .35 }));
-    tags.push({ y: ly, text: px(live), color: '#fff', pill: '#2340C8', first: true });
+    svg.append(el('circle', { cx: lx, cy: ly, r: 10, fill: 'var(--live-halo)' }));
+    svg.append(el('circle', { cx: lx, cy: ly, r: 4.5, fill: 'var(--carbon)' }));
+    svg.append(el('line', { x1: lx, x2: W - R + 6, y1: ly, y2: ly, stroke: 'var(--carbon)', 'stroke-width': 1, opacity: .35 }));
+    tags.push({ y: ly, text: px(live), color: '#fff', pill: 'var(--carbon-fill)', first: true });
   }
   // spread the labels: the live price keeps its place, the others move out of its way
   tags.sort((a, b) => a.y - b.y);
@@ -793,12 +831,12 @@ function drawHover() {
   for (const b of G.bars) if (!best || Math.abs(b[0] - t) < Math.abs(best[0] - t)) best = b;
   if (!best) return;
   const bx = G.x(best[0]), by = G.y(best[1]);
-  svg.append(el('line', { x1: bx, x2: bx, y1: G.T, y2: G.H - G.B, stroke: '#121C2B', 'stroke-width': 1, opacity: .35 }));
-  svg.append(el('circle', { cx: bx, cy: by, r: 4, fill: '#121C2B' }));
+  svg.append(el('line', { x1: bx, x2: bx, y1: G.T, y2: G.H - G.B, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .35 }));
+  svg.append(el('circle', { cx: bx, cy: by, r: 4, fill: 'var(--ink)' }));
   const time = new Date(best[0]).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
   const label = `${time}  ${px(best[1])}`, w = label.length * 7.2 + 16;
   const lx = Math.min(G.W - G.R - w, Math.max(G.L, bx - w / 2));
-  svg.append(el('rect', { x: lx, y: 0, width: w, height: 22, rx: 6, fill: '#121C2B' }));
+  svg.append(el('rect', { x: lx, y: 0, width: w, height: 22, rx: 6, fill: 'var(--tip)' }));
   svg.append(el('text', { x: lx + w / 2, y: 15, 'text-anchor': 'middle', class: 'lab', fill: '#fff' }, label));
 }
 
@@ -828,16 +866,16 @@ function drawCurve(s) {
   const vals = pts.map(p => p[1]); let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .12 || start * .01; lo -= pad; hi += pad;
   const x = i => L + i / Math.max(1, pts.length - 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Capital after each trade' });
-  svg.append(el('line', { x1: L, x2: W - R, y1: y(start), y2: y(start), stroke: '#C9D0DA', 'stroke-dasharray': '3 4' }));
+  svg.append(el('line', { x1: L, x2: W - R, y1: y(start), y2: y(start), stroke: 'var(--zero)', 'stroke-dasharray': '3 4' }));
   svg.append(el('text', { x: W - R + 10, y: y(start) + 4, class: 'ax' }, lakh(start)));
   // step line: capital only changes when a trade closes
   let d = `M${x(0)},${y(start)}`;
   pts.forEach((p, i) => { if (i) d += `L${x(i)},${y(pts[i - 1][1])}L${x(i)},${y(p[1])}`; });
-  svg.append(el('path', { d: d + `L${x(pts.length - 1)},${y(start)}L${x(0)},${y(start)}Z`, fill: 'rgba(18,28,43,.045)' }));
-  svg.append(el('path', { d, fill: 'none', stroke: '#121C2B', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
-  pts.forEach((p, i) => { if (i) svg.append(el('circle', { cx: x(i), cy: y(p[1]), r: 3.4, fill: p[2] > 0 ? '#0A8A55' : '#D1344A' })); });
+  svg.append(el('path', { d: d + `L${x(pts.length - 1)},${y(start)}L${x(0)},${y(start)}Z`, fill: 'var(--curve-wash)' }));
+  svg.append(el('path', { d, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+  pts.forEach((p, i) => { if (i) svg.append(el('circle', { cx: x(i), cy: y(p[1]), r: 3.4, fill: p[2] > 0 ? 'var(--profit)' : 'var(--loss)' })); });
   const last = pts[pts.length - 1];
-  svg.append(el('text', { x: W - R + 10, y: y(last[1]) + 4, class: 'ax', fill: '#121C2B', style: 'font-weight:700;fill:#121C2B' }, inr(last[1])));
+  svg.append(el('text', { x: W - R + 10, y: y(last[1]) + 4, class: 'ax', fill: 'var(--ink)', style: 'font-weight:700;fill:var(--ink)' }, inr(last[1])));
   const short = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
   svg.append(el('text', { x: L, y: H - 6, class: 'ax' }, short(eq[0][0])));
   if (eq.length > 1) svg.append(el('text', { x: x(pts.length - 1), y: H - 6, class: 'ax', 'text-anchor': 'end' }, short(eq[eq.length - 1][0])));
@@ -933,6 +971,13 @@ $('kill').addEventListener('click', () => {
   if (Date.now() - armed > 4000) { armed = Date.now(); k.classList.add('armed'); k.textContent = 'Press again: close and stop'; setTimeout(() => { k.classList.remove('armed'); k.textContent = 'Kill switch'; }, 4000); return; }
   armed = 0; k.classList.remove('armed'); k.textContent = 'Kill switch';
   act('kill', k);
+});
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+$('theme').setAttribute('aria-pressed', isDark());
+$('theme').addEventListener('click', () => {
+  const t = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; $('theme').setAttribute('aria-pressed', t === 'dark');
+  try { localStorage.setItem('theme', t); } catch { /* private window: only until the page is closed */ }
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (renderSheet(view(S)), drawCurve(view(S))), 120); });
 load(); setInterval(load, 2000);
