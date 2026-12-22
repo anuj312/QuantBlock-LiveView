@@ -1,0 +1,15 @@
+# Render Blueprint: New > Blueprint > pick this repository
+services:
+  - type: web
+    name: quantblock-live-view
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: node --check server.js
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: VIEW_PASSWORD      # you type it once when Render asks: 10 characters or more
+        sync: false
+      - key: PUSH_KEY           # Render makes it; copy it into the Live Trader's .env as VIEW_KEY
+        generateValue: true

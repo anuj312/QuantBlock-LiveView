@@ -1,0 +1,9 @@
+{
+  "name": "quantblock-live-view",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shows the QuantBlock Live Trader page, view only",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node --test test/view.test.js" }
+}
