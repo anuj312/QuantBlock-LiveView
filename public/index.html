@@ -317,7 +317,7 @@
 <main>
   <nav class="parts" role="tablist" aria-label="Strategy">
     <button role="tab" type="button" data-tab="gapfade2" aria-selected="true">Gap fade <span></span></button>
-    <button role="tab" type="button" data-tab="drive" aria-selected="false">Opening drive <span></span></button>
+    <button role="tab" type="button" data-tab="trap" aria-selected="false">Gap trap <span></span></button>
   </nav>
   <div class="two" id="two" role="group" aria-label="Today's trades" hidden></div>
   <div class="problem" id="problem" hidden></div>
@@ -360,7 +360,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sideWord = (side, past) => side === 'bull' ? (past ? 'Bought' : 'Buy') : (past ? 'Sold short' : 'Sell short');
 
 let S = null;          // last status
-let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'drive'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
+let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
 /** the status as one strategy sees it: its own trader, trade, book, log and settings */
 let PART = 0;          // which of the day's trades is on the sheet (the gap fade takes up to 2 a day)
 function view(s) {
@@ -406,7 +406,7 @@ function renderParts(s) {
     const v = p.trader, today = v.date === s.clock.date, sym = today && v.proposal ? v.proposal.symbol : null;
     const done = !p.open && sym ? s.trades.find(t => t.date === s.clock.date && t.symbol === sym) : null;
     const net = p.open ? p.open.estNetPnl : done ? done.netPnl : null;
-    const word = v.phase === 'ALERT' ? 'needs you' : p.open ? 'open' : done ? 'closed by ' + exitWords(done.exitReason) : v.phase === 'ENTERING' ? 'entering' : v.phase === 'PROPOSED' ? 'place order?' : 'no trade';
+    const word = v.phase === 'ALERT' ? 'needs you' : p.open ? 'open' : done ? 'closed by ' + exitWords(done.exitReason) : v.phase === 'ENTERING' ? 'entering' : v.phase === 'PROPOSED' ? 'place order?' : s.book === 'trap' && !sym && s.clock.min <= toMin(s.scfg.lastEntry) + 1 ? 'still watching' : 'no trade';
     return `<button type="button" data-part="${i}" aria-pressed="${i === PART}"><span class="k">Trade ${i + 1}, ${esc(word)}</span><b>${esc(sym || 'None')}</b><span class="p ${net == null ? '' : cls(net)}">${net == null ? '' : sinr(net)}</span></button>`;
   }).join('');
   if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
@@ -446,7 +446,7 @@ function renderBar(s) {
 function renderMode(s) {
   const m = $('mode');
   m.className = 'mode ' + (s.live ? 'live' : 'dry');
-  m.textContent = s.live ? (s.books.gapfade2 && !s.books.gapfade2.config.real ? 'LIVE ORDERS (gap fade: dry run)' : 'LIVE ORDERS') : 'Dry run: no orders sent';
+  m.textContent = s.live ? `LIVE ORDERS${(d => d.length ? ` (${d.join(', ').toLowerCase()}: dry run)` : '')(Object.values(s.books).filter(b => !b.config.real).map(b => b.label))}` : 'Dry run: no orders sent';
   m.title = s.live ? 'Real orders go to your Zerodha account' : 'LIVE_ORDERS=1 in .env sends real orders';
   $('login').hidden = !(s.engine.canLogin && ['token', 'no_keys', 'kite_error'].includes(s.engine.state));
   const k = $('kill');
@@ -491,12 +491,12 @@ function renderSheet(s) {
       : `<span class="side ${t.side === 'bull' ? 'up' : 'dn'}">${sideWord(t.side, true)}</span> at ${px(t.entryPrice)}, closed at ${px(t.exitPrice)} at ${hm(t.exitTime)} by ${esc(exitWords(t.exitReason))}`;
     q('.why').textContent = s.book === 'gapfade2'
       ? `${t.mode === 'LIVE' ? 'A real trade on your Zerodha account. ' : 'Dry run, nothing sent to Zerodha. '}${sectorWord(t)}opened ${signed(t.gapPct)} above yesterday's close${t.prevClose ? ' of ' + px(t.prevClose) : ''}, and its first 5-minute candle closed red${t.dayOpen && t.firstClose ? ` (${px(t.dayOpen)} → ${px(t.firstClose)})` : ''}: one of the ${s.scfg.trades} biggest gap-ups that started to fade. The stop sits ${Number(t.stopPctUsed).toFixed(2)}% above the fill (this stock's average day's range, 5% at most) and ${t.manualStop ? 'was moved by you' : 'is never moved by the app'}; ${t.target ? `your target is ${px(t.target)}` : 'no target'}; closed at ${cf.exitTime}.`
-      : `${sectorWord(t)}moved ${signed(t.drivePct)} from its open of ${px(t.dayOpen)} in the first 15 minutes, pulled back to ${px(t.pullback)}, then broke ${px(t.breakLevel)}: the first to join its opening drive. The stop order sits just beyond the pullback and ${t.manualStop ? 'was moved by you' : 'is never moved by the app'}; ${t.target ? `your target is ${px(t.target)}` : 'no target'}; closed at ${cf.exitTime}.`;
+      : `Dry run, nothing sent to Zerodha. ${sectorWord(t)}opened ${signed(t.gapPct)} above yesterday's close${t.prevClose ? ' of ' + px(t.prevClose) : ''}, then a 5-minute candle closed ${Math.abs(t.fallPct).toFixed(2)}% under the open${t.dayOpen ? ' of ' + px(t.dayOpen) : ''} on ${t.volumeTimes}× its normal volume: the buyers of the gap are trapped. The stop sits ${Number(t.stopPctUsed).toFixed(2)}% above the fill and ${t.manualStop ? 'was moved by you' : 'is never moved by the app'}; ${t.target ? `${t.manualTarget ? 'your ' : ''}target is ${px(t.target)}` : 'no target'}; closed at ${cf.exitTime}.`;
     const net = o ? o.estNetPnl : t.netPnl, gross = o ? o.openPnl : t.grossPnl, chg = o ? o.estCharges : t.charges;
     q('.big').className = 'big ' + cls(net);
     q('.big').textContent = sinr(net);
     q('.sub').innerHTML = `<b class="${cls(moveNow)}">${pct(moveNow)}</b>&nbsp;&nbsp;gross ${sinr(gross)}, ${o ? 'net if closed now' : 'net after charges'}`;
-    const extra = s.book === 'drive' ? ['First 15 min', signed(t.drivePct)] : ['Gap at open', signed(t.gapPct)];
+    const extra = s.book === 'trap' ? ['Normal volume', t.volumeTimes + '×'] : ['Gap at open', signed(t.gapPct)];
     const figs = o ? [
       ['Entry', px(t.entryPrice)], ['Live price', `<span style="color:var(--carbon)">${px(o.livePrice || o.lastPrice)}</span>`],
       [t.manualStop ? 'Stop (moved)' : 'Stop (fixed)', `<span class="dn">${px(t.stopPrice)}</span>`], ['Risk to the stop', pct(-Math.abs(t.stopPrice / t.entryPrice - 1) * 100)],
@@ -504,8 +504,10 @@ function renderSheet(s) {
     ] : [
       ['Entry', px(t.entryPrice)], ['Exit', px(t.exitPrice)], ['Move', `<span class="${cls(t.movePctFinal)}">${pct(t.movePctFinal)}</span>`],
       [t.manualStop ? 'Stop (moved)' : 'Stop (fixed)', px(t.stopPrice)], extra, ['Quantity', t.qty.toLocaleString('en-IN')], ['Position', lakh(t.entryPrice * t.qty)],
+      ...(t.savedRs != null ? [['Limit order saved', `<span class="${cls(t.savedRs)}">${sinr(t.savedRs)}</span>`]] : []),
       ...(t.slippageRs != null ? [['Slippage', `<span class="${cls(-t.slippageRs)}">${inr(t.slippageRs, 0)}</span>`]] : []),
     ];
+    if (figs.length > 8) figs.splice(figs.findIndex(f => f[0] === 'Position'), 1);      // one row; the book's line has the size
     q('.figs').className = 'figs' + (figs.length > 7 ? ' eight' : '');
     q('.figs').innerHTML = figs.map(([k, v]) => `<div class="fig"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     q('.costs').innerHTML = costLine(chg, o ? 'Charges if closed now' : 'Charges');
@@ -516,9 +518,10 @@ function renderSheet(s) {
   G = null;
   const st = s.today, c = s.scfg, nowMin = s.clock.min;
   if (st === 'NO MARKET') return quiet('No trading today', 'The market is closed (weekend or NSE holiday). Every strategy looks again on the next trading day.');
-  if (s.book === 'drive') {
-    if (st || nowMin >= toMin(c.lastEntry) + 5) return quiet('No opening-drive trade today', esc(logWhy(s) || `The opening drive enters between 09:30 and ${c.lastEntry}. Start the app by 09:15 with that day's Kite token.`));
-    return renderDriveWait(s);
+  if (s.book === 'trap') {
+    if (s.trader.date === s.clock.date && s.trader.result) return quiet('No trade here today', esc(s.trader.result));
+    if (nowMin > toMin(c.lastEntry) + 1) return quiet(PART || s.trades.some(t => t.date === s.clock.date) || s.parts.some(p => p.open) ? 'No more gap traps today' : 'No gap trap today', esc((st !== 'TRADED' && st !== 'OPEN' && logWhy(s)) || `The gap trap enters between 09:20 and ${c.lastEntry}, at most ${c.trades} trades a day.`));
+    return renderTrapWait(s);
   }
   const own = s.parts.length > 1 && s.trader.date === s.clock.date ? s.trader.result : null;
   if (st || nowMin >= toMin(c.lastEntry)) return quiet(s.scfg.monthStopped && !own ? 'Stopped until next month' : PART ? 'No second trade today' : 'No gap-fade trade today', esc(own || logWhy(s) || `The gap fade only enters between ${c.entryTime} and ${c.lastEntry}. Start the app before ${c.entryTime} with that day's Kite token.`));
@@ -526,7 +529,7 @@ function renderSheet(s) {
 }
 const toMin = v => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
 const addMin = (v, n) => { const m = toMin(v) + n; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-const exitWords = r => r === 'TARGET' ? 'your target' : /MONTHLY/.test(r) ? 'the monthly loss limit' : /TRAIL/.test(r) ? 'the trailing stop' : /STOP/.test(r) ? 'the stop loss' : /TIME/.test(r) ? 'the time exit' : r.toLowerCase();
+const exitWords = r => r === 'TARGET' ? 'the target' : r === 'LIMIT EXIT' ? 'the waiting limit order' : /MONTHLY/.test(r) ? 'the monthly loss limit' : /DAILY/.test(r) ? "the day's loss limit" : /TRAIL/.test(r) ? 'the trailing stop' : /STOP/.test(r) ? 'the stop loss' : /TIME/.test(r) ? 'the time exit' : r.toLowerCase();
 const secOf = v => { const [h, m, x] = String(v).split(':').map(Number); return h * 3600 + m * 60 + (x || 0); };
 function renderAsk(s) {
   G = null;
@@ -559,7 +562,8 @@ function renderOrders(s) {
   box.innerHTML = [
     e ? cell('Entry order', `${esc((e.status || '').toLowerCase())}${e.filled ? ` · ${e.filled} filled at ${px(e.avg)}` : ''}`, `${esc(e.id || 'sending')} · limit ${px(e.limit)} · ${e.time}`) : cell('Entry order', '—'),
     sl ? cell(!s.scfg.real ? 'Stop-loss order (simulated)' : 'Stop-loss order at the exchange', sl.status === 'COMPLETE' ? `filled at ${px(sl.avg)}` : `trigger ${px(sl.trigger)} · ${esc((sl.status || '').toLowerCase())}`, `${esc(sl.id)} · limit ${px(sl.limit)} · ${sl.mods ? `moved ${sl.mods} ${sl.mods === 1 ? 'time' : 'times'}` : 'fixed'}${sl.marketSent ? ' · changed to market' : ''}`) : cell('Stop-loss order', '—', 'placed as soon as the entry fills'),
-    x ? cell('Exit', x.step === 'DONE' ? `filled at ${px(x.avg)}` : esc(x.id ? (x.status || 'sent').toLowerCase() : x.step === 'CANCEL_STOP' ? 'cancelling the stop order' : 'sending'), `${esc(x.reason)}${x.limit ? ' · limit ' + px(x.limit) : ''}${x.id ? ' · ' + esc(x.id) : ''}${x.marketSent ? ' · changed to market' : ''}`) : cell('Exit', '—', `at the stop, or at ${s.scfg.exitTime}`),
+    x ? cell('Exit', x.step === 'DONE' ? `filled at ${px(x.avg)}` : esc(x.id ? (x.status || 'sent').toLowerCase() : x.step === 'CANCEL_STOP' ? 'cancelling the stop order' : 'sending'), `${esc(x.reason)}${x.limit ? ' · limit ' + px(x.limit) : ''}${x.id ? ' · ' + esc(x.id) : ''}${x.marketSent ? ' · changed to market' : ''}`) : tr.rest ? cell('Limit order (simulated)', `waiting at ${px(tr.rest.price)}`, `since ${hm(tr.rest.time)}; closed at ${s.scfg.exitTime} if not filled`)
+      : cell('Exit', '—', `${s.scfg.limitTarget ? 'a limit order at the target, ' : ''}the stop, ${s.scfg.limitExit ? `a limit order from ${s.scfg.limitExit}, ` : ''}or ${s.scfg.exitTime}`),
   ].join('');
 }
 function quiet(h, p) { $('sheet').innerHTML = `<div class="quiet"><h1>${h}</h1><p>${p}</p></div>`; }
@@ -568,11 +572,11 @@ function renderGapWait(s) {
   const now = s.clock.min, at = toMin(s.scfg.entryTime);
   const head = now < 555 ? `The gap fade decides at ${s.scfg.entryTime}` : now < at ? `Watching the gap-ups until ${s.scfg.entryTime}` : 'Picking the gaps to fade';
   const c = s.scfg, w = s.watch, gaps = (w && w.gaps) || [];
-  if (c.monthStopped) return quiet('Stopped until next month', `This month is at ${inr(c.monthNet)} and the ${inr(c.monthLossLimit)} loss limit was reached. The gap fade takes no new trades until next month. The opening drive carries on.`);
+  if (c.monthStopped) return quiet('Stopped until next month', `This month is at ${inr(c.monthNet)} and the ${inr(c.monthLossLimit)} loss limit was reached. The gap fade takes no new trades until next month.`);
   $('sheet').innerHTML = `<div class="wait">
     <span class="drytag${c.real ? ' live' : ''}">${c.real ? 'Real orders: these trades use your money' : 'Dry run: nothing is sent to Zerodha'}</span>
     <h1>${head}</h1>
-    <p>At ${c.entryTime}, among F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute and opened more than ${c.minGapPct}% above yesterday's close, the ${c.trades > 1 ? c.trades + ' biggest gaps' : 'biggest gap'} whose first 5-minute candle (9:15 to 9:20) closed red are sold short, ${lakh(c.position)} each. The stop is one average day's range of that stock above the fill; no target; closed at ${c.exitTime}.${c.monthLossLimit ? ` If the month's loss reaches ${inr(c.monthLossLimit)}, open trades included, everything is closed and there are no new trades until the next month.` : ''} ${c.real ? (c.orderMode === 'auto' ? 'The entries are sent at once.' : `You press Place order for each trade, until ${c.lastEntry}.`) : 'Fills use the live buy and sell prices, so the slippage shown is realistic.'}</p>
+    <p>At ${c.entryTime}, among F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute and opened more than ${c.minGapPct}% above yesterday's close, the ${c.trades > 1 ? c.trades + ' biggest gaps' : 'biggest gap'} whose first 5-minute candle (9:15 to 9:20) closed red are sold short, ${lakh(c.position)} each. The stop is one average day's range of that stock above the fill; no target; closed at ${c.exitTime}.${c.monthLossLimit ? ` If the month's loss reaches ${inr(c.monthLossLimit)}, open trades included, everything is closed and there are no new trades until the next month.` : ''}${c.dayLossLimit ? ` If the day's loss reaches ${inr(c.dayLossLimit)}, everything is closed for the day.` : ''} ${c.real ? (c.orderMode === 'auto' ? 'The entries are sent at once.' : `You press Place order for each trade, until ${c.lastEntry}.`) : 'Fills use the live buy and sell prices, so the slippage shown is realistic.'}</p>
     <div class="cands">
       <h2>Gap-ups today <span>${w ? `${w.count} liquid stock${w.count === 1 ? '' : 's'} opened more than ${c.minGapPct}% up, biggest gap first; the % is now vs the open (red = fading)` : 'appear from 9:15 once the market is open'}</span></h2>
       ${gaps.map((x, i) => `<div class="cand">
@@ -583,21 +587,21 @@ function renderGapWait(s) {
         </div>`).join('')}
     </div></div>`;
 }
-function renderDriveWait(s) {
-  const c = s.scfg, w = s.watch, now = s.clock.min, rank = { armed: 0, wait: 1, done: 2 };
-  const rows = ((w && w.rows) || []).slice().sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || Math.abs(b.drivePct) - Math.abs(a.drivePct));
-  const head = now < 570 ? 'Watching the first 15 minutes' : rows.some(r => r.status === 'armed') ? 'Waiting for a break' : rows.some(r => r.status === 'wait') ? 'Waiting for a pullback' : 'Looking for an opening drive';
-  const word = r => r.status === 'armed' ? `${r.bull ? 'buy above' : 'sell below'} ${px(r.level)}` : r.status === 'wait' ? 'waiting for a dip' : esc(r.why || 'out for today');
+function renderTrapWait(s) {
+  const c = s.scfg, w = s.watch, now = s.clock.min, rows = (w && w.rows) || [];
+  const head = now < 555 ? 'The gap trap watches from 9:15' : rows.some(r => r.status === 'watch') || !w ? 'Watching the gap-ups for a break' : 'Looking for a gap trap';
+  const word = r => r.sold ? 'sold short' : r.status === 'hit' ? `broke, but the day’s ${c.trades} trades are taken` : r.status === 'watch' ? `breaks under ${px(r.open * (1 - c.dropPct / 100))}` : esc(r.why);
   $('sheet').innerHTML = `<div class="wait">
+    <span class="drytag">Dry run only: this strategy cannot send an order to Zerodha</span>
     <h1>${head}</h1>
-    <p>From 09:30: an F&O stock priced ₹${c.minPrice} or more that moved ${c.minDrivePct}% or more in its first 15 minutes and closed near the top of that move (bottom, for a move down) is joined on its first pullback, the moment price breaks the previous 5-minute candle's high (low): ${lakh(c.position)} position. ${s.config.orderMode === 'auto' ? 'The entry is sent at once.' : `You press Place order within ${Math.round(c.confirmSec / 60 * 10) / 10} min of the break.`} Stop just beyond the pullback, at the exchange; no target; closed at ${c.exitTime}. Entries until ${c.lastEntry}; one trade a day, the first to trigger.</p>
+    <p>From 09:20 to ${c.lastEntry}: an F&O stock that opened more than ${c.minGapPct}% up and has a 5-minute candle closing ${c.dropPct}% or more under its open, on at least ${c.minVolume}× its normal volume for that time, is sold short at once, ${lakh(c.position)} each, at most ${c.trades} a day. Not when the whole market is down more than 1% since the open. Stop ${c.atrMult} average days' ranges above the fill (6% at most); ${c.targetPct ? `target ${c.targetPct}% below it` : 'no target'}; closed at ${c.exitTime}. ${c.volumes < c.stocks * .8 || !c.stocks ? `Reading normal volumes from Kite: ${c.volumes} of ${c.stocks || '…'} stocks.` : `Normal volume known for ${c.volumes} stocks.`}</p>
     <div class="cands">
-      <h2>Opening drives today <span>${rows.length ? `${rows.length} stock${rows.length === 1 ? '' : 's'}: ready to enter first, then waiting for a dip` : now < 570 ? 'listed from 9:30' : `no stock moved ${c.minDrivePct}% or more in its first 15 minutes`}</span></h2>
-      ${rows.slice(0, 10).map((x, i) => `<div class="cand">
+      <h2>Gap-ups today <span>${w ? `${w.count} liquid stock${w.count === 1 ? '' : 's'} opened more than ${c.minGapPct}% up, checked at ${esc(w.at.slice(0, 5))}` : 'appear at 9:20'}</span></h2>
+      ${rows.map((x, i) => `<div class="cand">
           <div class="n">${i + 1}</div><div class="s">${esc(x.symbol)}</div>
-          <div class="sd ${x.bull ? 'up' : 'dn'}">${signed(x.drivePct)} drive</div>
-          <div class="st ${x.status === 'armed' ? 'go' : ''}">${word(x)}</div>
-          <div class="c"></div><div class="px">${px(x.ltp)}</div>
+          <div class="sd up">+${x.gapPct.toFixed(2)}% gap</div>
+          <div class="st ${x.status === 'hit' ? 'go' : ''}">${word(x)}</div>
+          <div class="c ${x.fallPct == null ? '' : x.fallPct < 0 ? 'dn' : 'up'}">${x.fallPct == null ? '—' : pct(x.fallPct)}</div><div class="px">${x.volumeTimes == null ? '—' : x.volumeTimes.toFixed(1) + '×'}</div>
         </div>`).join('')}
     </div></div>`;
 }
@@ -623,7 +627,7 @@ function drawChart(s) {
   const bars = ch.bars.filter(b => b[0] >= t0 - 60000 && b[0] <= t1 && (!o || b[0] <= tNow));
   const tEnd = tExit || Math.min(t1, tNow);
   const stops = (ch.stops || []).filter(x => x[0]).map(([tm, v]) => [istMs(ch.date, tm), v]);
-  const vals = [ch.entryPrice, ch.target, ch.trailFrom, ch.initialStop, ch.breakLevel, ...stops.map(x => x[1])].filter(v => v != null);
+  const vals = [ch.entryPrice, ch.target, ch.trailFrom, ch.initialStop, ...stops.map(x => x[1])].filter(v => v != null);
   bars.forEach(b => vals.push(b[2], b[3]));
   if (live) vals.push(live);
   if (ch.exitPrice) vals.push(ch.exitPrice);
@@ -654,7 +658,6 @@ function drawChart(s) {
   };
   hline(ch.entryPrice, 'var(--ink)', '2 4', `${px(ch.entryPrice)} entry`, 'var(--ink)');
   if (ch.target) hline(ch.target, 'var(--profit)', '6 4', `${px(ch.target)} target`);
-  if (ch.breakLevel) hline(ch.breakLevel, 'var(--faint)', '1 4', `${px(ch.breakLevel)} break`);
 
   // the stop as a staircase: red while it is still a loss, green once it locks in a profit
   if (stops.length) {
@@ -844,7 +847,8 @@ function drawHover() {
 function renderBook(s) {
   const st = s.stats, cf = s.config;
   const ret = st.startCapital ? st.netPnl / st.startCapital * 100 : 0;
-  $('bookNote').textContent = `${s.label.toLowerCase()}, started with ${inr(st.startCapital)}, ${lakh(s.scfg.position)} a trade` + (s.scfg.monthLossLimit ? `; this month ${sinr(s.scfg.monthNet)}, ${s.scfg.monthStopped ? 'stopped until next month' : `stops at ${inr(-s.scfg.monthLossLimit)}`}` : '');
+  $('bookNote').textContent = `${s.label.toLowerCase()}, started with ${inr(st.startCapital)}, ${lakh(s.scfg.position)} a trade` + (s.scfg.monthLossLimit ? `; this month ${sinr(s.scfg.monthNet)}, ${s.scfg.monthStopped ? 'stopped until next month' : `stops at ${inr(-s.scfg.monthLossLimit)}`}` : '') + (s.scfg.dayLossLimit ? `; ${s.scfg.dayStopped ? "stopped for today by the day's loss limit" : `a day stops at ${inr(-s.scfg.dayLossLimit)}`}` : '')
+    + (st.limitSaved != null ? `; limit orders ${st.limitSaved < 0 ? 'cost' : 'saved'} ${inr(Math.abs(st.limitSaved))} so far` : '');
   const dd = (label, v, small) => `<div><dt>${label}</dt><dd>${v}${small ? `<small>${small}</small>` : ''}</dd></div>`;
   $('stats').innerHTML = [
     dd('Capital', inr(st.capital)),
@@ -886,19 +890,18 @@ function drawCurve(s) {
 function renderLedger(s) {
   const tr = s.trades;
   $('tradeNote').textContent = tr.length ? `${s.stats.trades} so far, newest first, from ${s.file}` : '';
-  if (!tr.length) { $('ledger').innerHTML = `<div class="empty">No trades yet. ${s.book === 'drive' ? `The opening drive can enter from 09:30 to ${s.scfg.lastEntry}` : `The gap fade enters at ${s.scfg.entryTime}`} on a trading day with the app running.</div>`; return; }
+  if (!tr.length) { $('ledger').innerHTML = `<div class="empty">No trades yet. ${s.book === 'trap' ? `The gap trap can enter from 09:20 to ${s.scfg.lastEntry}` : `The gap fade enters at ${s.scfg.entryTime}`} on a trading day with the app running.</div>`; return; }
   const tip = c => c ? `Brokerage ${inr(c.brokerage, 2)}, STT ${inr(c.stt, 2)}, exchange ${inr(c.exchange, 2)}, GST ${inr(c.gst, 2)}, stamp duty ${inr(c.stamp, 2)}, SEBI ${inr(c.sebi, 2)}` : '';
   const day = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short', timeZone: 'Asia/Kolkata' });
   const closedBy = r => esc(exitWords(r).replace(/^the /, '').replace(/^./, c => c.toUpperCase()));
-  const drive = s.book === 'drive';
   const slipTip = t => `Entry ${t.entrySlipPct == null ? '—' : signed(t.entrySlipPct, 3)} vs ${px(t.entryRef)} · exit ${t.exitSlipPct == null ? '—' : signed(t.exitSlipPct, 3)} vs ${px(t.exitRef)} (${t.exitRefKind || 'ref'}). Positive = paid more than wanted.`;
   $('ledger').innerHTML = `<table class="ledger"><thead><tr>
-      <th>Day</th><th>Stock</th><th>Trade</th><th class="n">${drive ? 'Drive' : 'Gap'}</th><th class="n">Entry</th><th class="n">Exit</th><th>Closed by</th>
+      <th>Day</th><th>Stock</th><th>Trade</th><th class="n">Gap</th><th class="n">Entry</th><th class="n">Exit</th><th>Closed by</th>
       <th class="n">Move</th><th class="n">Gross</th><th class="n">Charges</th><th class="n">Slippage</th><th class="n">Net P&L</th><th class="n">Capital</th></tr></thead><tbody>` +
     tr.map(t => `<tr>
       <td>${day(t.date)}</td><td class="sym">${esc(t.symbol)}${t.mode === 'DRY RUN' ? ' <span class="mut">dry run</span>' : ''}</td>
       <td class="side ${t.side === 'bull' ? 'up' : 'dn'}">${t.side === 'bull' ? 'Buy' : 'Sell short'}</td>
-      <td class="n">${signed(drive ? t.drivePct : t.gapPct)}</td>
+      <td class="n">${signed(t.gapPct)}</td>
       <td class="n">${px(t.entryPrice)} <span class="mut">${hm(t.entryTime)}</span></td>
       <td class="n">${px(t.exitPrice)} <span class="mut">${hm(t.exitTime)}</span></td>
       <td class="why2">${closedBy(t.exitReason)}</td>
@@ -912,18 +915,17 @@ function renderLedger(s) {
 }
 function renderLog(s) {
   $('logNote').textContent = s.log.length ? `${s.log.length} recent ${s.log.length === 1 ? 'event' : 'events'}` : 'nothing yet';
-  const word = { ENTRY: 'Entry', EXIT: 'Exit', MISSED: 'Missed', 'NO TRADE': 'No trade', EXCEL: 'Excel edit', SIGNAL: 'Signal', ORDER: 'Order', STOP: 'Stop moved', TARGET: 'Target', ALERT: 'Alert', KILL: 'Kill switch', 'MONTH LIMIT': 'Month limit', KITE: 'Kite', RESTART: 'Restart', BREADTH: 'Breadth' };
+  const word = { ENTRY: 'Entry', EXIT: 'Exit', MISSED: 'Missed', 'NO TRADE': 'No trade', EXCEL: 'Excel edit', SIGNAL: 'Signal', ORDER: 'Order', STOP: 'Stop moved', TARGET: 'Target', ALERT: 'Alert', KILL: 'Kill switch', 'MONTH LIMIT': 'Month limit', 'DAY LIMIT': 'Day limit', 'F&O LIST': 'F&O list', KITE: 'Kite', RESTART: 'Restart', BREADTH: 'Breadth' };
   $('log').innerHTML = s.log.map(e => `<div class="ev"><div class="t">${esc(e.date)}</div><div class="t">${esc(e.time)}</div><div class="e">${esc(word[e.event] || e.event)}</div><div class="d">${esc(e.detail)}</div></div>`).join('');
-  const cf = s.config;
-  const c = s.scfg, orders = `${cf.orderMode === 'auto' ? 'The entry order is sent automatically' : 'You press Place order'}; the entry is a limit order just through the market (intraday, MIS). As soon as it fills, a stop-loss order goes to the exchange and stays there, never moved: if this app or the server stops, the stop still protects the position. At ${cf.exitTime} the stop order is cancelled and the position closed. P&L uses the real fill prices; charges are Zerodha's published rates (your contract note is final). ${s.live ? 'LIVE: these are real orders on your Zerodha account.' : 'Dry run: nothing is sent to Zerodha (LIVE_ORDERS=1 in .env sends real orders).'}`;
+  const c = s.scfg;
   $('rules').textContent = s.book === 'gapfade2'
-    ? `How the gap fade trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): at ${c.entryTime}, among F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute (20-day average) and opened more than ${c.minGapPct}% above yesterday's close, up to ${c.trades} with the biggest gaps whose first 5-minute candle closed red are sold short, ${lakh(c.position)} each. Stop: that stock's average day's range (14 days) above the fill, between 0.2% and 5%, never moved. No target; closed at ${c.exitTime}. ${c.monthLossLimit ? `It checks every minute: once the month's net loss, open trades included, reaches ${inr(c.monthLossLimit)}, it closes everything and takes no new trades until the next month. ` : ''}${c.real ? 'The stop-loss order sits at the exchange from the moment the entry fills. ' : 'Fills are worked out from the live order book, so slippage is an estimate of what real orders would have paid. '}Backtest 2020-2026: about 58 trades in 100 win and 63 of 84 months were positive, but some falls lasted months; a backtest is not a promise.`
-    : `How the opening drive trades: from 09:30 it watches F&O stocks priced ₹${c.minPrice} or more that moved ${c.minDrivePct}% or more from their open in the first 15 minutes and closed near the top of that move (the bottom, for a move down). When one pulls back (a 5-minute candle with a lower high) without giving back half the move, it is bought the moment price breaks the previous 5-minute candle's high (sold below its low, for a move down), ${lakh(c.position)} a trade. The stop sits just beyond the pullback; no target. Entries until ${c.lastEntry}; one trade a day. ${orders} Backtest 2020-2026: about 3 trades in 10 win; a backtest is not a promise.`;
+    ? `How the gap fade trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): at ${c.entryTime}, among F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute (20-day average) and opened more than ${c.minGapPct}% above yesterday's close, up to ${c.trades} with the biggest gaps whose first 5-minute candle closed red are sold short, ${lakh(c.position)} each. Stop: that stock's average day's range (14 days) above the fill, between 0.2% and 5%, never moved. No target; closed at ${c.exitTime}. ${c.limitExit ? `Dry run only: from ${c.limitExit} a limit order waits at the best buying price to save slippage, and counts as filled only when the price goes past it; if not, the trade closes at ${c.exitTime} as usual. ` : ''}${c.monthLossLimit ? `It checks every minute: once the month's net loss, open trades included, reaches ${inr(c.monthLossLimit)}, it closes everything and takes no new trades until the next month. ` : ''}${c.dayLossLimit ? `It does the same for the rest of the day once the day's net loss reaches ${inr(c.dayLossLimit)}. ` : ''}${c.real ? 'The stop-loss order sits at the exchange from the moment the entry fills. ' : 'Fills are worked out from the live order book, so slippage is an estimate of what real orders would have paid. '}Backtest 2020-2026: about 58 trades in 100 win and 63 of 84 months were positive, but some falls lasted months; a backtest is not a promise.`
+    : `How the gap trap trades (dry run only, nothing is ever sent to Zerodha): from 09:20 to ${c.lastEntry} it watches F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute and opened more than ${c.minGapPct}% above yesterday's close. The first time a 5-minute candle closes ${c.dropPct}% or more under the day's open, on at least ${c.minVolume}× the volume normal for that time (last 20 sessions), the stock is sold short, ${lakh(c.position)} a trade, at most ${c.trades} a day. Not when the average F&O stock is down more than 1% since the open. Stop ${c.atrMult} average days' ranges above the fill, 6% at most, never moved; ${c.targetPct ? `target ${c.targetPct}%${c.limitTarget ? ' (a waiting limit order)' : ''}` : 'no target'}; closed at ${c.exitTime}. ${c.limitExit ? `From ${c.limitExit} a limit order waits at the best buying price to save slippage; it counts as filled only when the price goes past it. ` : ''}Fills are worked out from the live order book. Backtest 2015-2026: 1,288 trades, 65% won, every year up; a backtest is not a promise.`;
 }
 
 function renderAll() {
   renderTabs(S); renderBar(S);
-  if (!Object.keys(S.books).length) { G = null; $('orders').hidden = true; return quiet('Both strategies are switched off', 'Set GAPFADE2_ENABLED=1 or DRIVE_ENABLED=1 in .env and restart the app.'); }
+  if (!Object.keys(S.books).length) { G = null; $('orders').hidden = true; return quiet('Both strategies are switched off', 'Set GAPFADE2_ENABLED=1 or TRAP_ENABLED=1 in .env and restart the app.'); }
   renderParts(view(S));
   const v = view(S); renderSheet(v); renderBook(v); renderLedger(v); renderLog(v);
 }

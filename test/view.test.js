@@ -48,7 +48,7 @@ test('a stop or target change: needs the password and the page itself, is handed
 
 test('view only: every request that could change something is refused', async t => {
   const x = await up(t); await x.push({ status: { n: 1 } });
-  for (const p of ['/api/kill', '/api/confirm/drive', '/api/levels/gapfade2/1', '/api/token', '/api/resume']) for (const method of ['POST', 'PUT', 'DELETE']) assert.equal((await x.get(p, AUTH(PASS), { method })).status, 403, method + p);
+  for (const p of ['/api/kill', '/api/confirm/trap', '/api/levels/gapfade2/1', '/api/token', '/api/resume']) for (const method of ['POST', 'PUT', 'DELETE']) assert.equal((await x.get(p, AUTH(PASS), { method })).status, 403, method + p);
   for (const p of ['/kite/login', '/kite/callback', '/server.js', '/fonts/../server.js', '/.env']) assert.equal((await x.get(p)).status, 404, p);
 });
 
