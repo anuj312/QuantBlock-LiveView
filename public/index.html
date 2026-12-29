@@ -255,6 +255,16 @@
   .ev .e { font-weight: 700; }
   .rules { margin-top: 30px; font-size: 13px; color: var(--graphite); max-width: 92ch; line-height: 1.6; }
 
+  /* NIFTY options */
+  .ophead { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 30px 36px 22px; align-items: end; }
+  .ophead h1 { font-size: 44px; line-height: 1.02; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  .oplegs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); border-top: 1px solid var(--rule-soft); }
+  .opleg { padding: 20px 36px 22px; border-left: 1px solid var(--rule-soft); min-width: 0; } .opleg:first-child { border-left: 0; }
+  .opleg .t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .opleg .t b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; } .opleg .t span { font-size: 20px; font-weight: 800; }
+  .opleg .d { font-size: 14px; color: var(--graphite); margin: 2px 0 12px; } .opleg svg { display: block; width: 100%; height: 180px; overflow: visible; } .opleg text { font-family: inherit; font-size: 12px; font-weight: 600; }
+  .opfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--rule-soft); } .opfacts > div { padding: 16px 20px 18px 36px; } .opfacts .k { font-size: 13px; color: var(--graphite); } .opfacts .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .oprange { position: relative; height: 64px; margin: 26px 0 0; } .oprange i { position: absolute; top: 14px; height: 10px; border-radius: 6px; left: 0; } .oprange .all { right: 0; background: var(--rule-soft); } .oprange .got { background: var(--carbon-fill); } .oprange .lim { width: 2px; height: 26px; top: 6px; background: var(--ink); border-radius: 2px; } .oprange span { position: absolute; top: 38px; font-size: 13px; color: var(--graphite); white-space: nowrap; }
+
   .theme { display: inline-grid; place-items: center; width: 40px; height: 38px; padding: 0; color: var(--graphite); background: transparent; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; }
   .theme:hover { color: var(--ink); background: var(--rule-soft); }
   .theme svg { width: 18px; height: 18px; } .theme .sun { display: none; }
@@ -267,6 +277,7 @@
     .paper-note { display: none; }
   }
   @media (max-width: 820px) {
+    .ophead { grid-template-columns: 1fr; padding: 22px 20px 16px; } .ophead h1 { font-size: 32px; } .opleg { padding: 18px 20px; border-left: 0; border-top: 1px solid var(--rule-soft); } .opleg:first-child { border-top: 0; } .opfacts { grid-template-columns: 1fr 1fr; } .opfacts > div { padding: 12px 20px; }
     .orders { grid-template-columns: 1fr; } .orders > div { border-left: 0; border-top: 1px solid var(--rule-soft); }
     .ask, .alert { padding-left: 20px; padding-right: 20px; }
     .bar-in, main { padding-left: 16px; padding-right: 16px; }
@@ -318,6 +329,7 @@
   <nav class="parts" role="tablist" aria-label="Strategy">
     <button role="tab" type="button" data-tab="gapfade2" aria-selected="true">Gap fade <span></span></button>
     <button role="tab" type="button" data-tab="trap" aria-selected="false">Gap trap <span></span></button>
+    <button role="tab" type="button" data-tab="options" aria-selected="false" hidden>NIFTY options <span></span></button>
   </nav>
   <div class="two" id="two" role="group" aria-label="Today's trades" hidden></div>
   <div class="problem" id="problem" hidden></div>
@@ -360,7 +372,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sideWord = (side, past) => side === 'bull' ? (past ? 'Bought' : 'Buy') : (past ? 'Sold short' : 'Sell short');
 
 let S = null;          // last status
-let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
+let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap', 'options'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
 /** the status as one strategy sees it: its own trader, trade, book, log and settings */
 let PART = 0;          // which of the day's trades is on the sheet (the gap fade takes up to 2 a day)
 function view(s) {
@@ -373,13 +385,19 @@ const phaseOf = o => { const all = (o.parts || [o]).map(p => p.trader.phase); re
 const flagged = new Set();   // switch to a strategy once when it starts waiting for you (Place order, or an alert)
 function renderTabs(s) {
   const books = s.books, keys = Object.keys(books);
-  if (!books[TAB] && keys.length) TAB = keys[0];
+  const op = s.options || null;      // NIFTY options: its own tab and its own drawing code (renderOptions)
+  if (!(TAB === 'options' ? op : books[TAB])) TAB = keys[0] || (op ? 'options' : TAB);
   for (const k of keys) {
     const ph = phaseOf(books[k]), key = `${books[k].trader.date}-${k}-${ph}-${(books[k].trader.proposal || {}).symbol || ''}`;
     if (k !== TAB && ['PROPOSED', 'ALERT'].includes(ph) && !flagged.has(key)) { flagged.add(key); TAB = k; PART = 0; $('sheet').innerHTML = ''; G = null; LV = DRAG = ASK = null; }
   }
   for (const b of document.querySelectorAll('.parts button')) {
     const k = b.dataset.tab, o = books[k];
+    if (k === 'options') {
+      b.hidden = !op; b.setAttribute('aria-selected', TAB === 'options');
+      if (op) { const sp = b.querySelector('span'); sp.textContent = inr(op.stats.capital); sp.className = cls(op.stats.capital - op.stats.startCapital); }
+      continue;
+    }
     b.hidden = !o;
     b.setAttribute('aria-selected', k === TAB);
     if (!o) continue;
@@ -388,7 +406,8 @@ function renderTabs(s) {
     else if (ph === 'ALERT') { sp.textContent = 'Needs you'; sp.className = 'flag red'; }
     else { sp.textContent = inr(o.stats.capital); sp.className = cls(o.stats.capital - o.stats.startCapital); }
   }
-  document.querySelector('.parts').hidden = keys.length < 2;
+  document.querySelector('.parts').hidden = keys.length + (op ? 1 : 0) < 2;
+  if (TAB === 'options' && op) { $('dl').href = '/' + op.file; $('dl').setAttribute('aria-label', 'Download ' + op.file); }
   if (books[TAB]) { $('dl').href = '/' + books[TAB].file; $('dl').setAttribute('aria-label', 'Download ' + books[TAB].file); }
 }
 document.querySelector('.parts').addEventListener('click', e => {
@@ -446,7 +465,7 @@ function renderBar(s) {
 function renderMode(s) {
   const m = $('mode');
   m.className = 'mode ' + (s.live ? 'live' : 'dry');
-  m.textContent = s.live ? `LIVE ORDERS${(d => d.length ? ` (${d.join(', ').toLowerCase()}: dry run)` : '')(Object.values(s.books).filter(b => !b.config.real).map(b => b.label))}` : 'Dry run: no orders sent';
+  m.textContent = s.live ? `LIVE ORDERS${(d => d.length ? ` (${d.join(', ').toLowerCase()}: dry run)` : '')(Object.values(s.books).filter(b => !b.config.real).map(b => b.label).concat(s.options ? ['NIFTY options'] : []))}` : 'Dry run: no orders sent';
   m.title = s.live ? 'Real orders go to your Zerodha account' : 'LIVE_ORDERS=1 in .env sends real orders';
   $('login').hidden = !(s.engine.canLogin && ['token', 'no_keys', 'kite_error'].includes(s.engine.state));
   const k = $('kill');
@@ -923,8 +942,69 @@ function renderLog(s) {
     : `How the gap trap trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): from 09:20 to ${c.lastEntry} it watches F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute and opened more than ${c.minGapPct}% above yesterday's close. The first time a 5-minute candle closes ${c.dropPct}% or more under the day's open, on at least ${c.minVolume}× the volume normal for that time (last 20 sessions), the stock is sold short, ${lakh(c.position)} a trade, at most ${c.trades} a day. Not when the average F&O stock is down more than 1% since the open. Stop ${c.atrMult} average days' ranges above the fill, 6% at most, never moved; ${c.targetPct ? `target ${c.targetPct}%${c.limitTarget ? ' (a waiting limit order)' : ''}` : 'no target'}; closed at ${c.exitTime}. ${c.limitExit && c.real ? `From ${c.limitExit} the stop order is changed into a limit order at the best buying price to save slippage; the app then watches the stop itself, and at ${c.exitTime} the same order becomes a market order. ` : c.limitExit ? `From ${c.limitExit} a limit order waits at the best buying price to save slippage; it counts as filled only when the price goes past it. ` : ''}${c.real ? `The stop-loss order sits at the exchange from the moment the entry fills${c.limitExit ? ` until ${c.limitExit}` : ''}; the app watches the target. ` : 'Fills are worked out from the live order book. '}Backtest 2015-2026: 1,288 trades, 65% won, every year up; a backtest is not a promise.`;
 }
 
+/* ---------- NIFTY options: a tab of its own ---------- */
+const OPWORDS = { 'STOP LOSS': 'its stop', 'STOP AT ENTRY PRICE': 'the stop at its entry price', 'KILL SWITCH': 'the kill switch' };
+const opWhy = r => OPWORDS[r] || (/^TIME EXIT/.test(r || '') ? 'the time exit' : String(r || '').toLowerCase());
+/** one option's price through the day, minute by minute, with where it was sold and its stop */
+function opChart(l, exit, W) {
+  const H = 180, R = 92, T = 12, B = 22, m0 = 555, m1 = toMin(exit), pts = l.path || [], vals = [l.entry, l.firstStop, l.stop, ...pts.map(p => p[1])];
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .08 || 1; lo = Math.max(0, lo - pad); hi += pad;
+  const x = m => (m - m0) / (m1 - m0) * (W - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B), at = toMin(hm(l.entryTime));
+  const tags = [{ v: l.entry, t: `${px(l.entry)} sold`, c: 'var(--ink)' }, { v: l.stop, t: `${px(l.stop)} stop`, c: 'var(--loss)' }].map(g => ({ ...g, y: y(g.v) })).sort((a, b) => a.y - b.y);
+  if (tags[1].y - tags[0].y < 16) { const c = (tags[0].y + tags[1].y) / 2; tags[0].y = c - 8; tags[1].y = c + 8; }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${esc(l.symbol)}: sold at ${px(l.entry)}, stop ${px(l.stop)}, ${l.open ? 'now ' + px(l.last) : 'bought back at ' + px(l.exit)}">
+    ${[['09:15', 'start'], ['12:00', 'middle'], [exit, 'end']].map(([t, a]) => `<text x="${x(toMin(t))}" y="${H - 4}" text-anchor="${a}" fill="var(--faint)">${t.replace(/^0/, '')}</text>`).join('')}
+    <line x1="${x(at)}" x2="${W - R + 6}" y1="${y(l.entry)}" y2="${y(l.entry)}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 4"/>
+    <line x1="${x(at)}" x2="${W - R + 6}" y1="${y(l.stop)}" y2="${y(l.stop)}" stroke="var(--loss)" stroke-width="1.8"/>
+    ${pts.length > 1 ? `<path d="M${pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')}" fill="none" stroke="var(--carbon)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+    ${pts.length ? `<circle cx="${x(pts[pts.length - 1][0])}" cy="${y(pts[pts.length - 1][1])}" r="4.5" fill="var(--carbon)"/>` : ''}
+    ${tags.map(g => `<text x="${W - R + 12}" y="${g.y + 4}" fill="${g.c}">${g.t}</text>`).join('')}</svg>`;
+}
+function renderOptions(s) {
+  const o = s.options, c = o.config, now = s.clock.min, size = `${c.lots} lots (${c.qty.toLocaleString('en-IN')} quantity)`;
+  G = null; LV = DRAG = ASK = null; $('two').hidden = true; $('orders').hidden = true;
+  const tag = '<span class="drytag">Dry run only: this tab cannot send an order to Zerodha</span>';
+  const facts = list => `<div class="opfacts">${list.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+  const sheet = $('sheet');
+  if (o.legs.length) {
+    const net = o.legs.reduce((a, l) => a + l.net, 0), chg = o.legs.reduce((a, l) => a + l.charges, 0), live = o.legs.some(l => l.open);
+    const all = sheet.clientWidth, wide = Math.max(240, all <= 780 ? all - 41 : all / o.legs.length - 74);      // drawn at its real size, so the words stay readable
+    sheet.innerHTML = `<div class="ophead"><div>${tag}<h1>${o.kind === 'straddle' ? 'Expiry straddle' : 'Opening range'}</h1><p class="what">${live ? 'Sold' : 'Finished. It sold'} ${size}${o.legs.length > 1 ? ' of each side' : ''}</p><p class="why">${esc(o.why)}</p></div>
+      <div class="pnl"><div class="big ${cls(net)}">${sinr(net)}</div><div class="sub">${live ? 'net if closed now' : 'net after charges'}, charges ${inr(chg)}</div></div></div>
+      <div class="oplegs">${o.legs.map(l => `<div class="opleg"><div class="t"><b>${l.strike.toLocaleString('en-IN')} ${l.type === 'CE' ? 'call' : 'put'}</b><span class="${cls(l.net)}">${sinr(l.net)}</span></div>
+        <p class="d">Sold at ${px(l.entry)} at ${hm(l.entryTime)}, ${l.open ? `now ${px(l.last)}` : `bought back at ${px(l.exit)} at ${hm(l.exitTime)} by ${esc(opWhy(l.reason))}`}</p>${opChart(l, c.exit, wide)}</div>`).join('')}</div>
+      ${facts([['NIFTY now', o.index ? px(o.index) : '—'], ['Expiry', new Date(istMs(o.expiry, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })], ['Margin, about', lakh(o.margin)], ['Closes at', c.exit]])}`;
+  } else if (o.phase === 'DONE' || (o.day && o.day !== 'OPEN' && o.day !== 'TRADED')) {
+    sheet.innerHTML = `<div class="quiet">${tag}<h1>No option trade today</h1><p>${esc(o.why || logWhy({ log: o.log, clock: s.clock }) || '')}</p></div>`;
+  } else {
+    const st = o.kind === 'straddle', r = o.range, m = (v, d = 2) => v.toFixed(d) + '%';
+    const head = st ? (now < toMin(c.at) ? `Expiry day: sells both sides at ${c.at}` : 'Selling both sides now') : r && r.narrow ? 'Waiting for NIFTY to leave its opening range' : now < 570 ? 'NIFTY options start at 9:30' : 'Measuring the opening range';
+    const text = st ? `At ${c.at} it sells the at-the-money call and put, ${size} each. Each has a stop when its price is up ${c.stopPct}%. When one stop hits, the other moves to its entry price. Closed at ${c.exit}.`
+      : r && r.narrow ? `The first 5-minute close above ${px(r.hi)} sells the at-the-money put; below ${px(r.lo)}, the call. ${size}, until ${c.last}. Stop when its price is up ${c.stopPct}%, closed at ${c.exit}.`
+        : `On expiry day it sells both sides at ${c.at}. On other days it waits for a narrow 9:15 to 9:30 range, under ${m(c.narrow * 100, 0)} of the average day's range, and sells one side when NIFTY leaves it. ${size}.`;
+    const lim = r && r.limit ? r.limit * 100 : o.avgRangePct ? o.avgRangePct * c.narrow : null, got = r ? r.pct * 100 : null, top = lim ? Math.max(lim * 2, (got || 0) * 1.15) : 0;
+    const bar = !st && lim ? `<div class="oprange" role="img" aria-label="Opening range ${got == null ? 'not known yet' : m(got)}, limit ${m(lim)}"><i class="all"></i>${got == null ? '' : `<i class="got" style="width:${got / top * 100}%"></i>`}<i class="lim" style="left:${lim / top * 100}%"></i><span style="left:0">${got == null ? 'Opening range: known at 9:30' : `Opening range ${m(got)}`}</span><span style="left:${lim / top * 100}%;transform:translateX(-50%)">limit ${m(lim)}</span></div>` : '';
+    sheet.innerHTML = `<div class="wait">${tag}<h1>${head}</h1><p>${text}</p>${bar}</div>${facts([['NIFTY now', o.index ? px(o.index) : '—'], ['Nearest expiry', o.expiry ? new Date(istMs(o.expiry, '12:00')).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) : 'read after login'], ['Size', `${c.lots} lots`], ['Account', lakh(c.account)]])}`;
+  }
+  const t = o.stats, dd = (label, v, small) => `<div><dt>${label}</dt><dd>${v}${small ? `<small>${small}</small>` : ''}</dd></div>`, col = v => `<span class="${cls(v)}">${sinr(v)}</span>`;
+  $('bookNote').textContent = `NIFTY options, an account of ${inr(t.startCapital)} of its own, ${size}`;
+  $('stats').innerHTML = [dd('Capital', inr(t.capital)), dd('Net P&L', col(t.netPnl), t.trades ? pct(t.netPnl / t.startCapital * 100) : ''), dd('Win rate', t.trades ? `${Math.round(t.winRate)}%` : '—', t.trades ? `${t.wins} of ${t.trades}` : ''), dd('Charges paid', t.trades ? inr(t.charges) : '—'),
+    dd('Average win', t.wins ? col(t.avgWin) : '—'), dd('Average loss', t.losses ? `<span class="dn">${inr(t.avgLoss)}</span>` : '—'), dd('Worst day', t.trades ? col(t.worst) : '—'), dd('Biggest drawdown', t.maxDrawdown < 0 ? `<span class="dn">${inr(t.maxDrawdown)}</span>` : '—')].join('');
+  drawCurve({ equity: o.equity, stats: t });
+  $('tradeNote').textContent = o.days.length ? `${t.trades} so far, newest first, from ${o.file}` : '';
+  const day = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short', timeZone: 'Asia/Kolkata' });
+  $('ledger').innerHTML = !o.days.length ? '<div class="empty">No trades yet. It trades on its own on a trading day, with the app running and logged in to Kite by 09:00.</div>'
+    : `<table class="ledger"><thead><tr><th>Day</th><th>Strategy</th><th>Options sold</th><th>Closed by</th><th class="n">Gross</th><th class="n">Charges</th><th class="n">Slippage</th><th class="n">Net P&L</th><th class="n">Capital</th></tr></thead><tbody>${o.days.map(g => `<tr><td>${day(g.date)}</td><td class="sym">${esc(g.strategy)}</td>
+      <td>${g.legs.map(l => `${esc(l.symbol)} <span class="mut">${px(l.entryPrice)} → ${px(l.exitPrice)}</span>`).join('<br>')}</td><td class="why2">${g.legs.map(l => esc(opWhy(l.exitReason).replace(/^(the|its) /, '').replace(/^./, x => x.toUpperCase()))).join('<br>')}</td>
+      <td class="n">${sinr(g.gross)}</td><td class="n">${inr(g.charges)}</td><td class="n">${inr(g.slippage)}</td><td class="n net ${cls(g.net)}">${sinr(g.net)}</td><td class="n">${inr(g.after)}</td></tr>`).join('')}</tbody></table>`;
+  $('logNote').textContent = o.log.length ? `${o.log.length} recent ${o.log.length === 1 ? 'event' : 'events'}` : 'nothing yet';
+  $('log').innerHTML = o.log.map(e => `<div class="ev"><div class="t">${esc(e.date)}</div><div class="t">${esc(e.time)}</div><div class="e">${esc(({ ENTRY: 'Entry', EXIT: 'Exit', SIGNAL: 'Signal', STOP: 'Stop moved', MISSED: 'Missed', 'NO TRADE': 'No trade', KILL: 'Kill switch', EXCEL: 'Excel edit', UNFINISHED: 'Unfinished' })[e.event] || e.event)}</div><div class="d">${esc(e.detail)}</div></div>`).join('');
+  $('rules').textContent = `How this tab trades (dry run only): expiry day, ${c.at}: sells the at-the-money call and put. Other days: when the 9:15 to 9:30 range is under ${c.narrow} times the average day's range of the last 10 days, the first 5-minute close outside it, ${c.first} to ${c.last}, sells the at-the-money put (above) or call (below). ${size} of the nearest weekly expiry. Stop when the option's price is up ${c.stopPct}%, looked at once a minute; closed at ${c.exit}. Fills are worked out from the live order book. Backtest November 2021 to 11 December 2026, 10 lots, after charges and slippage: 709 trades, 63% won, +₹32.5L, worst fall ₹2.6L, worst day −₹1.09L. With at least 1 point of slippage on every order it was +₹22L. A backtest, not a promise.`;
+}
+
 function renderAll() {
   renderTabs(S); renderBar(S);
+  if (TAB === 'options' && S.options) return renderOptions(S);
   if (!Object.keys(S.books).length) { G = null; $('orders').hidden = true; return quiet('Both strategies are switched off', 'Set GAPFADE2_ENABLED=1 or TRAP_ENABLED=1 in .env and restart the app.'); }
   renderParts(view(S));
   const v = view(S); renderSheet(v); renderBook(v); renderLedger(v); renderLog(v);
@@ -981,7 +1061,7 @@ $('theme').addEventListener('click', () => {
   document.documentElement.dataset.theme = t; $('theme').setAttribute('aria-pressed', t === 'dark');
   try { localStorage.setItem('theme', t); } catch { /* private window: only until the page is closed */ }
 });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (renderSheet(view(S)), drawCurve(view(S))), 120); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (TAB === 'options' && S.options ? renderOptions(S) : (renderSheet(view(S)), drawCurve(view(S)))), 120); });
 load(); setInterval(load, 2000);
 </script>
 </body>
