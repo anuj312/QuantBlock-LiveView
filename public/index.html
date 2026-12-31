@@ -97,34 +97,53 @@
   .two button[aria-pressed="true"] { background: var(--sheet); border-color: var(--ink); }
   .two .k { font-size: 13px; color: var(--graphite); grid-column: 1 / -1; }
   .two b { font-weight: 800; font-size: 17px; } .two .p { font-weight: 700; }
-  /* the options tab */
-  .opt + .opt { border-top: 1px solid var(--rule); }
-  .opt .head { padding: 24px 36px 4px; } .opt .sym { font-size: 34px; } .opt .sym small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--graphite); margin-left: 8px; }
-  .opt .what { font-size: 15px; margin-top: 8px; } .opt .pnl .big { font-size: 38px; } .opt .spark { display: block; width: 100%; height: 70px; margin: 10px 0 0; overflow: visible; }
-  .opt .figs { grid-template-columns: repeat(6, minmax(0, 1fr)); } .opt .fig .v { font-size: 17px; }
-  @media (max-width: 760px) { .parts button span:not(.flag) { display: none; } #optSel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #optSel button { padding: 9px 10px; display: block; } #optSel b { display: block; font-size: 14px; } #optSel .p { font-size: 13px; } #optSel .k { font-size: 11px; display: block; }
-    .opt .head { padding: 18px 18px 4px; } .opt .sym { font-size: 26px; } .opt .sym small { display: block; margin: 4px 0 0; } .opt .pnl .big { font-size: 28px; } .opt .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opt .fig, .opt .fig:first-child { padding: 12px 18px; border-left: 0; } }
   /* the diary */
-  #diaryBtn[aria-pressed="true"] { color: var(--sheet); background: var(--ink); border-color: var(--ink); }
+  #diaryBtn[aria-pressed="true"] { color: #1C1503; background: #E6CB93; border-color: #E6CB93; }
   .on-diary #sheet, .on-diary .sec, .on-diary #logBox, .on-diary #rules, .on-diary #two, .on-diary #orders, .on-diary #dl { display: none !important; }
-  .dy { background: var(--sheet); border-radius: 20px; box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px var(--sheet-shadow); padding: 26px 30px 30px; }
-  .dy[hidden] { display: none; }
-  .dy-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-  .dy-top h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 0; min-width: 8.6em; }
-  .dy-nav { font: inherit; font-size: 18px; line-height: 1; width: 40px; height: 38px; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; } .dy-nav:disabled { opacity: .35; cursor: default; }
-  .dy-sel { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-left: auto; background: var(--pill); border-radius: 10px; } .dy-sel button { font: inherit; font-size: 14px; font-weight: 600; color: var(--graphite); background: transparent; border: 0; border-radius: 7px; padding: 8px 12px; cursor: pointer; } .dy-sel button[aria-pressed="true"] { color: var(--ink); background: var(--sheet); }
-  .dy-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 20px 0 18px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); } .dy-sum div { padding: 12px 14px; border-left: 1px solid var(--rule); } .dy-sum div:first-child { border-left: 0; padding-left: 0; }
-  .dy-sum dt { font-size: 13px; color: var(--graphite); } .dy-sum dd { margin: 2px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; } .dy-sum small { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--graphite); }
-  .dy-cal { display: grid; gap: 6px; } .dy-cal .h { font-size: 13px; font-weight: 600; color: var(--graphite); padding: 0 4px 2px; }
-  .dy-d { font: inherit; text-align: left; min-height: 82px; padding: 8px 10px; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; } button.dy-d { cursor: pointer; }
-  .dy-d .n { font-size: 13px; font-weight: 600; opacity: .85; display: flex; justify-content: space-between; } .dy-d b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; margin-top: auto; white-space: nowrap; } .dy-d .s { font-size: 12px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dy-d.win { color: #fff; background: var(--profit-fill); border-color: var(--profit-fill); } .dy-d.loss { color: #fff; background: var(--loss-fill); border-color: var(--loss-fill); } .dy-d.none .s, .dy-d.none .n { color: var(--graphite); } .dy-d.out { border-color: transparent; }
-  .dy-d.open { border-style: dashed; border-color: var(--ink); } .dy-d.today .n span:first-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } .dy-d[aria-pressed="true"] { outline: 3px solid var(--carbon); outline-offset: 2px; }
-  .dy-w { background: var(--pill); border-color: transparent; }
-  .dy-day { margin-top: 24px; border-top: 2px solid var(--ink); padding-top: 18px; } .dy-day h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 10px; }
-  .dy-note { margin-top: 18px; } .dy-note label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; } .dy-note textarea { width: 100%; min-height: 84px; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; resize: vertical; } .dy-note .row { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--graphite); } .dy-note p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-  @media (max-width: 760px) { .dy { padding: 18px 14px 20px; border-radius: 16px; } .dy-top h1 { font-size: 22px; min-width: 0; flex: 1; order: -1; } .dy-sel { margin-left: 0; width: 100%; } .dy-sel button { padding: 8px 4px; font-size: 12.5px; white-space: nowrap; flex: 1; } .dy-sum { grid-template-columns: 1fr 1fr; } .dy-sum div { padding: 10px 0; border-left: 0; } .dy-sum dd { font-size: 18px; }
-    .dy-cal { gap: 4px; } .dy-cal .h { font-size: 11px; padding: 0 2px; } .dy-d { min-height: 62px; padding: 5px 5px 6px; border-radius: 9px; } .dy-d .n { font-size: 11px; } .dy-d b { font-size: 11.5px; letter-spacing: -.04em; } .dy-d .s, .dy-day .wide { display: none; } }
+  .dy { --cv: #0F1E33; --cv-2: #1B3150; --foil: #E6CB93; --cv-ink: #F4F7FB; --cv-mut: #A8B7CB; --cv-rule: rgba(230,203,147,.22); --cv-up: #63E0A6; --cv-dn: #FF98A3;
+    --w1: #12845A; --w2: #0B6A47; --w3: #074E34; --l1: #D1344A; --l2: #B02539; --l3: #86172A;
+    position: relative; background: var(--sheet); border-radius: 24px; box-shadow: 0 1px 0 var(--rule), 0 30px 60px -34px var(--sheet-shadow); overflow: hidden; }
+  :root[data-theme="dark"] .dy { --cv: #0A1322; --cv-2: #14253F; }
+  .dy[hidden] { display: none; } .dy button { font-family: inherit; } .dy :focus-visible { outline: 3px solid var(--foil); outline-offset: 2px; }
+  .dy-cover { position: relative; overflow: hidden; color: var(--cv-ink); background: linear-gradient(118deg, var(--cv) 35%, var(--cv-2)); padding: 28px 36px 26px; border-bottom: 3px solid var(--foil); }
+  .dy-rose { position: absolute; width: 560px; height: 560px; right: -130px; top: -250px; color: var(--foil); opacity: .2; pointer-events: none; }
+  .dy-cover > :not(.dy-rose) { position: relative; }
+  .dy-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .dy-top h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--foil); margin: 0 10px 0 0; min-width: 8.2em; }
+  .dy-nav { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--cv-ink); background: rgba(255,255,255,.07); border: 1px solid var(--cv-rule); border-radius: 50%; cursor: pointer; transition: background .15s; } .dy-nav svg { width: 16px; height: 16px; } .dy-nav:not(:disabled):hover { background: rgba(255,255,255,.16); } .dy-nav:disabled { opacity: .35; cursor: default; }
+  .dy-sel { display: inline-flex; gap: 2px; padding: 4px; background: rgba(4,10,20,.42); border: 1px solid rgba(255,255,255,.08); border-radius: 999px; } .dy-sel:first-of-type { margin-left: auto; }
+  .dy-sel button { font-size: 14px; font-weight: 600; color: var(--cv-mut); background: transparent; border: 0; border-radius: 999px; padding: 8px 15px; white-space: nowrap; cursor: pointer; transition: color .15s, background .15s; } .dy-sel button:hover { color: var(--cv-ink); } .dy-sel button[aria-pressed="true"] { color: #1C1503; background: var(--foil); }
+  .dy-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; align-items: end; margin: 30px 0 24px; }
+  .dy-net { font-size: clamp(40px, 5.6vw, 68px); font-weight: 800; letter-spacing: -.045em; line-height: 1; white-space: nowrap; margin: 0; } .dy-cap { font-size: 15px; color: var(--cv-mut); margin: 10px 0 0; }
+  .dy .cup { color: var(--cv-up); } .dy .cdn { color: var(--cv-dn); }
+  .dy-line { position: relative; height: 132px; } .dy-line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .dy-line i { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px var(--cv-2); } .dy-line i.at { color: var(--foil); }
+  .dy-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--cv-rule); } .dy-sum div { padding: 16px 20px 0; border-left: 1px solid var(--cv-rule); } .dy-sum div:first-child { padding-left: 0; border-left: 0; }
+  .dy-sum dt { font-size: 13px; color: var(--cv-mut); } .dy-sum dd { margin: 3px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; } .dy-sum small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--cv-mut); margin-left: 6px; }
+  .dy-bar { display: block; height: 4px; margin-top: 9px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; } .dy-bar b { display: block; height: 100%; border-radius: 4px; background: var(--foil); }
+  .dy-page { padding: 24px 36px 32px; }
+  .dy-cal { display: grid; gap: 8px; } .dy-cal .h { font-size: 13px; font-weight: 600; color: var(--graphite); padding: 0 4px 2px; } .dy-cal .h.wk { text-align: right; }
+  .dy-d { position: relative; text-align: left; min-height: 98px; padding: 11px 13px 12px; color: var(--ink); background: var(--paper); border: 0; border-radius: 14px; display: flex; flex-direction: column; min-width: 0; font-size: 15px; }
+  button.dy-d { cursor: pointer; transition: transform .16s cubic-bezier(.2,.8,.3,1), box-shadow .16s; } button.dy-d:hover { transform: translateY(-3px); } button.dy-d:not([aria-pressed="true"]):not(.open):hover { box-shadow: 0 14px 22px -14px var(--sheet-shadow); }
+  .dy-d .n { font-size: 14px; font-weight: 600; line-height: 24px; height: 24px; display: flex; align-items: center; gap: 7px; } .dy-d .n svg { width: 13px; height: 13px; opacity: .85; }
+  .dy-d b { font-size: 23px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin-top: auto; white-space: nowrap; } .dy-d .s { font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dy-d.win, .dy-d.loss { color: #fff; background: linear-gradient(165deg, rgba(255,255,255,.12), rgba(255,255,255,0) 62%) var(--t); }
+  .t-w1 { --t: var(--w1); } .t-w2 { --t: var(--w2); } .t-w3 { --t: var(--w3); } .t-l1 { --t: var(--l1); } .t-l2 { --t: var(--l2); } .t-l3 { --t: var(--l3); }
+  .dy-d.none .n { color: var(--graphite); } .dy-d.none .s { color: var(--graphite); margin-top: auto; } .dy-d.ahead, .dy-d.out { background: transparent; } .dy-d.ahead { box-shadow: inset 0 0 0 1px var(--rule-soft); } .dy-d.ahead .n { font-weight: 500; }
+  .dy-d.open { box-shadow: inset 0 0 0 2px var(--foil); } .dy-d.today .n span:first-child { min-width: 24px; padding: 0 6px; margin-left: -4px; text-align: center; border-radius: 999px; color: var(--sheet); background: var(--ink); } .dy-d.win.today .n span:first-child, .dy-d.loss.today .n span:first-child { color: var(--t); background: #fff; }
+  .dy-d[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink); } .dy-d[aria-pressed="true"]::after { content: ""; position: absolute; top: -3px; right: 13px; width: 17px; height: 32px; background: var(--foil); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+  .dy-w { background: transparent; text-align: right; padding-right: 4px; } .dy-w .n { visibility: hidden; } .dy-w b { font-size: 19px; } .dy-w .s { color: var(--graphite); }
+  .dy-day { border-top: 1px solid var(--rule); padding: 26px 36px 34px; background: var(--sheet); animation: dyopen .24s cubic-bezier(.2,.8,.3,1); } @keyframes dyopen { from { opacity: 0; transform: translateY(10px); } }
+  .dy-day h2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-size: 24px; font-weight: 800; letter-spacing: -.025em; margin: 0 0 18px; }
+  .dy-two { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 36px; align-items: start; } .dy-day .ledger th { border-bottom: 1px solid var(--rule); } .dy-day .ledger td { padding-top: 15px; padding-bottom: 15px; border-bottom-color: var(--rule-soft); } .dy-day .ledger tr:last-child td { border-bottom: 0; } .dy-day .ledger .sym, .dy-day .ledger .net { font-size: 16px; } .dy-day .empty { padding-left: 0; }
+  .dy-note label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .dy-note textarea, .dy-note p { --ln: 30px; display: block; width: 100%; min-height: 182px; margin: 0; font: inherit; font-size: 15px; line-height: var(--ln); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; padding: 1px 16px 0 44px; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere;
+    background: linear-gradient(90deg, transparent 31px, var(--loss) 31px, var(--loss) 32px, transparent 32px) 0 0 / 100% 100%, repeating-linear-gradient(transparent 0 calc(var(--ln) - 1px), var(--rule) calc(var(--ln) - 1px) var(--ln)) 0 1px local, var(--paper); } .dy-note textarea::placeholder { color: var(--graphite); opacity: 1; }
+  .dy-note .row { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--graphite); }
+  @media (max-width: 1000px) { .dy-two { grid-template-columns: minmax(0, 1fr); gap: 24px; } .dy-sum small { display: block; margin: 0; } }
+  @media (max-width: 760px) { .dy { border-radius: 18px; } .dy-cover { padding: 18px 16px 18px; } .dy-rose { width: 380px; height: 380px; right: -150px; top: -120px; } .dy-top h1 { font-size: 22px; min-width: 0; flex: 1; order: -1; margin: 0; } .dy-sel, .dy-sel:first-of-type { margin: 0; width: 100%; } .dy-sel button { flex: 1; padding: 9px 4px; font-size: 13px; }
+    .dy-main { grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 20px 0 16px; } .dy-cap { font-size: 14px; margin-top: 6px; } .dy-line { height: 84px; margin-right: 6px; } .dy-sum { grid-template-columns: 1fr 1fr; } .dy-sum div, .dy-sum div:first-child { padding: 12px 0; border-left: 0; } .dy-sum div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--cv-rule); } .dy-sum div:nth-child(n+3) { border-top: 1px solid var(--cv-rule); padding-bottom: 0; } .dy-sum dd { font-size: 18px; } .dy-sum small { display: block; margin: 0; }
+    .dy-page { padding: 16px 12px 18px; } .dy-cal { gap: 4px; } .dy-cal .h { font-size: 12px; padding: 0 2px; } .dy-d { min-height: 64px; padding: 5px 5px 7px 6px; border-radius: 10px; } .dy-d .n { font-size: 12px; line-height: 18px; height: 18px; gap: 3px; } .dy-d .n svg { width: 10px; height: 10px; } .dy-d.today .n span:first-child { min-width: 18px; padding: 0 4px; margin-left: -2px; } .dy-d b, .dy-w b { font-size: 12.5px; letter-spacing: -.05em; } .dy-w { padding-right: 0; } .dy-d .s, .dy-day .wide { display: none; } .dy-d[aria-pressed="true"]::after { width: 10px; height: 19px; right: 6px; } .dy-day { padding: 20px 16px 24px; } .dy-day h2 { font-size: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .dy-day { animation: none; } button.dy-d, button.dy-d:hover { transition: none; transform: none; } }
   .drytag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--graphite); background: var(--pill); border-radius: 6px; padding: 3px 8px; margin: 0 0 12px; }
   .drytag.live { color: #fff; background: var(--loss-fill); }
   .cand .st { color: var(--graphite); font-size: 14px; } .cand .st.go { color: var(--ink); font-weight: 700; }
@@ -347,10 +366,8 @@
   <nav class="parts" role="tablist" aria-label="Strategy">
     <button role="tab" type="button" data-tab="gapfade2" aria-selected="true">Gap fade <span></span></button>
     <button role="tab" type="button" data-tab="trap" aria-selected="false">Gap trap <span></span></button>
-    <button role="tab" type="button" data-tab="options" aria-selected="false" hidden>Options <span></span></button>
   </nav>
   <div class="two" id="two" role="group" aria-label="Today's trades" hidden></div>
-  <div class="two" id="optSel" role="group" aria-label="Options of which strategy" hidden></div>
   <div class="problem" id="problem" hidden></div>
   <div class="notice" id="notice" hidden></div>
   <section class="sheet" id="sheet" aria-live="polite"></section>
@@ -392,7 +409,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sideWord = (side, past) => side === 'bull' ? (past ? 'Bought' : 'Buy') : (past ? 'Sold short' : 'Sell short');
 
 let S = null;          // last status
-let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap', 'options', 'diary'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
+let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap', 'diary'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
 /** the status as one strategy sees it: its own trader, trade, book, log and settings */
 let PART = 0;          // which of the day's trades is on the sheet (the gap fade takes up to 2 a day)
 function view(s) {
@@ -405,24 +422,24 @@ const phaseOf = o => { const all = (o.parts || [o]).map(p => p.trader.phase); re
 const flagged = new Set();   // switch to a strategy once when it starts waiting for you (Place order, or an alert)
 function renderTabs(s) {
   const books = s.books, keys = Object.keys(books);
-  const opt = s.options; if (!(TAB === 'options' ? opt : TAB === 'diary' ? s.diary : books[TAB]) && keys.length) TAB = keys[0];
+  if (!(TAB === 'diary' ? s.diary : books[TAB]) && keys.length) TAB = keys[0];
   for (const k of keys) {
     const ph = phaseOf(books[k]), key = `${books[k].trader.date}-${k}-${ph}-${(books[k].trader.proposal || {}).symbol || ''}`;
     if (k !== TAB && ['PROPOSED', 'ALERT'].includes(ph) && !flagged.has(key)) { flagged.add(key); TAB = k; PART = 0; $('sheet').innerHTML = ''; G = null; LV = DRAG = ASK = null; }
   }
   for (const b of document.querySelectorAll('.parts button')) {
-    const k = b.dataset.tab, o = k === 'options' ? opt : books[k];
+    const k = b.dataset.tab, o = books[k];
     b.hidden = !o;
     b.setAttribute('aria-selected', k === TAB);
     if (!o) continue;
-    const sp = b.querySelector('span'), ph = k === 'options' ? '' : phaseOf(o);
+    const sp = b.querySelector('span'), ph = phaseOf(o);
     if (ph === 'PROPOSED') { sp.textContent = 'Place order?'; sp.className = 'flag'; }
     else if (ph === 'ALERT') { sp.textContent = 'Needs you'; sp.className = 'flag red'; }
     else { sp.textContent = inr(o.stats.capital); sp.className = cls(o.stats.capital - o.stats.startCapital); }
   }
-  document.querySelector('.parts').hidden = keys.length + !!opt < 2 && TAB !== 'diary';
+  document.querySelector('.parts').hidden = keys.length < 2 && TAB !== 'diary';
   $('diaryBtn').hidden = !s.diary; $('diaryBtn').setAttribute('aria-pressed', TAB === 'diary');
-  const on = TAB === 'options' ? opt : books[TAB]; if (on) { $('dl').href = '/' + on.file; $('dl').setAttribute('aria-label', 'Download ' + on.file); }
+  const on = books[TAB]; if (on) { $('dl').href = '/' + on.file; $('dl').setAttribute('aria-label', 'Download ' + on.file); }
 }
 let BEFORE = 'gapfade2';      // the tab to go back to from the diary
 $('diaryBtn').addEventListener('click', () => { if (TAB === 'diary') return openTab(BEFORE); BEFORE = TAB; openTab('diary'); scrollTo(0, 0); });
@@ -957,96 +974,71 @@ function renderLog(s) {
   const word = { ENTRY: 'Entry', EXIT: 'Exit', MISSED: 'Missed', 'NO TRADE': 'No trade', EXCEL: 'Excel edit', SIGNAL: 'Signal', ORDER: 'Order', STOP: 'Stop moved', TARGET: 'Target', ALERT: 'Alert', KILL: 'Kill switch', 'MONTH LIMIT': 'Month limit', 'DAY LIMIT': 'Day limit', 'F&O LIST': 'F&O list', KITE: 'Kite', RESTART: 'Restart', BREADTH: 'Breadth' };
   $('log').innerHTML = s.log.map(e => `<div class="ev"><div class="t">${esc(e.date)}</div><div class="t">${esc(e.time)}</div><div class="e">${esc(word[e.event] || e.event)}</div><div class="d">${esc(e.detail)}</div></div>`).join('');
   const c = s.scfg;
-  if (s.book === 'options') return void ($('rules').textContent = 'Options are on paper only: this tab cannot send an order, also when real orders are switched on. One lot is bought at the money when a stock trade opens and sold when it closes, at the prices waiting in the live order book. Slippage is the difference to the middle of the buying and the selling price. IV is the implied volatility: when it falls after the entry, the option loses value even if the stock does not move.');
   $('rules').textContent = s.book === 'gapfade2'
     ? `How the gap fade trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): at ${c.entryTime}, among F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute (20-day average) and opened more than ${c.minGapPct}% above yesterday's close, up to ${c.trades} with the biggest gaps whose first 5-minute candle closed red are sold short, ${lakh(c.position)} each. Stop: that stock's average day's range (14 days) above the fill, between 0.2% and 5%, never moved. No target; closed at ${c.exitTime}. ${c.limitExit && c.real ? `From ${c.limitExit} the stop order is changed into a limit order at the best buying price to save slippage; the app then watches the stop itself, and at ${c.exitTime} the same order becomes a market order. ` : c.limitExit ? `Dry run: from ${c.limitExit} a limit order waits at the best buying price to save slippage, and counts as filled only when the price goes past it; if not, the trade closes at ${c.exitTime} as usual. ` : ''}${c.monthLossLimit ? `It checks every minute: once the month's net loss, open trades included, reaches ${inr(c.monthLossLimit)}, it closes everything and takes no new trades until the next month. ` : ''}${c.dayLossLimit ? `It does the same for the rest of the day once the day's net loss reaches ${inr(c.dayLossLimit)}. ` : ''}${c.real ? `The stop-loss order sits at the exchange from the moment the entry fills${c.limitExit ? ` until ${c.limitExit}` : ''}. ` : 'Fills are worked out from the live order book, so slippage is an estimate of what real orders would have paid. '}Backtest 2020-2026: about 58 trades in 100 win and 63 of 84 months were positive, but some falls lasted months; a backtest is not a promise.`
     : `How the gap trap trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): from 09:20 to ${c.lastEntry} it watches F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute and opened more than ${c.minGapPct}% above yesterday's close. The first time a 5-minute candle closes ${c.dropPct}% or more under the day's open, on at least ${c.minVolume}× the volume normal for that time (last 20 sessions), the stock is sold short, ${lakh(c.position)} a trade, at most ${c.trades} a day. Not when the average F&O stock is down more than 1% since the open. Stop ${c.atrMult} average days' ranges above the fill, 6% at most, never moved; ${c.targetPct ? `target ${c.targetPct}%${c.limitTarget ? ' (a waiting limit order)' : ''}` : 'no target'}; closed at ${c.exitTime}. ${c.limitExit && c.real ? `From ${c.limitExit} the stop order is changed into a limit order at the best buying price to save slippage; the app then watches the stop itself, and at ${c.exitTime} the same order becomes a market order. ` : c.limitExit ? `From ${c.limitExit} a limit order waits at the best buying price to save slippage; it counts as filled only when the price goes past it. ` : ''}${c.real ? `The stop-loss order sits at the exchange from the moment the entry fills${c.limitExit ? ` until ${c.limitExit}` : ''}; the app watches the target. ` : 'Fills are worked out from the live order book. '}Backtest 2015-2026: 1,288 trades, 65% won, every year up; a backtest is not a promise.`;
 }
 
-/* ---------- the options tab: every stock trade once more as one lot of an option, on paper ---------- */
-let OSEL = 'all';
-const optName = o => `${esc(o.stock)} ${Number(o.strike).toLocaleString('en-IN', { maximumFractionDigits: 2 })} PE`;
 const dayMon = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
-function spark(o) {
-  const p = o.path || []; if (p.length < 2) return '';
-  const v = p.map(x => x[1]).concat(o.entryPrice), lo = Math.min(...v), hi = Math.max(...v), t0 = p[0][0], t1 = p[p.length - 1][0], x = t => 1000 * (t - t0) / Math.max(1, t1 - t0), y = n => 66 - 62 * (n - lo) / Math.max(1e-9, hi - lo), up = p[p.length - 1][1] >= o.entryPrice;
-  return `<svg class="spark" viewBox="0 0 1000 70" preserveAspectRatio="none" role="img" aria-label="Option price from ${px(p[0][1])} to ${px(p[p.length - 1][1])}, bought at ${px(o.entryPrice)}"><line x1="0" x2="1000" y1="${y(o.entryPrice).toFixed(1)}" y2="${y(o.entryPrice).toFixed(1)}" stroke="var(--zero)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="${p.map(q => `${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--${up ? 'profit' : 'loss'})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
-}
-function optCard(o, open) {
-  const net = open ? o.net : o.netPnl, fig = (k, v) => `<div class="fig"><div class="k">${k}</div><div class="v">${v}</div></div>`, iv = v => v == null ? '—' : v.toFixed(1) + '%', gap = open ? o.entrySpreadPct : o.exitSpreadPct ?? o.entrySpreadPct;
-  return `<div class="opt"><div class="head"><div><h1 class="sym">${optName(o)}<small>${esc(o.strategy)}, expires ${dayMon(o.expiry)}</small></h1>
-      <p class="what">Bought 1 lot (${o.qty.toLocaleString('en-IN')}) at ${px(o.entryPrice)} at ${hm(o.entryTime)}${open ? '' : `, sold at ${px(o.exitPrice)} at ${hm(o.exitTime)}${o.noBuyer ? ' (nobody was buying: last traded price)' : ''}`}</p></div>
-      <div class="pnl"><div class="big ${cls(net)}">${sinr(net)}</div><div class="sub"><b class="${cls(open ? o.movePct : o.movePctFinal)}">${pct(open ? o.movePct : o.movePctFinal)}</b>&nbsp; ${open ? 'net if sold now' : 'net after charges'}</div></div></div>${spark(o)}
-    <div class="figs">${fig(open ? 'Price now' : 'Sold at', px(open ? o.now : o.exitPrice))}${fig('Cost of the lot', inr(o.entryPrice * o.qty))}${fig('Stock', `${px(o.stockEntry)} → ${px(open ? o.stockNow : o.stockExit)}`)}${fig('Buy-sell gap', gap == null ? '—' : gap.toFixed(2) + '%')}${fig('IV', open ? iv(o.ivEntry) : `${iv(o.ivEntry)} → ${iv(o.ivExit)}`)}${fig(open ? 'Charges if sold now' : 'Slippage', open ? inr(o.charges.total) : o.slippageRs == null ? '—' : `<span class="${cls(-o.slippageRs)}">${inr(o.slippageRs)}</span>`)}</div></div>`;
-}
-function renderOptions(s) {
-  const o = s.options, keys = Object.keys(o.by), mine = x => OSEL === 'all' || x.key === OSEL || (o.by[OSEL] || {}).label === x.strategy;
-  if (OSEL !== 'all' && !o.by[OSEL]) OSEL = 'all';
-  G = null; $('two').hidden = true; $('orders').hidden = true;
-  const btn = (k, name, n, done) => { const on = o.open.filter(x => k === 'all' || x.key === k), net = done + on.reduce((a, x) => a + x.net, 0); return `<button type="button" data-osel="${k}" aria-pressed="${OSEL === k}"><span class="k">${n} closed${on.length ? `, ${on.length} open` : ''}</span><b>${esc(name)}</b><span class="p ${cls(net)}">${sinr(net)}</span></button>`; };
-  const sel = btn('all', 'Both', o.stats.trades, o.stats.netPnl) + keys.map(k => btn(k, o.by[k].label, o.by[k].trades, o.by[k].net)).join(''), box = $('optSel');
-  if (box.dataset.html !== sel) { box.dataset.html = sel; box.innerHTML = sel; }
-  const cards = o.open.filter(mine).map(x => optCard(x, true)).concat(o.trades.filter(t => t.date === s.clock.date && mine(t)).map(x => optCard(x, false)));
-  if (cards.length) $('sheet').innerHTML = cards.join('');
-  else if (o.month.stopped && OSEL !== 'trap') quiet(`${esc(o.by.gapfade2 ? o.by.gapfade2.label : 'These')} options are stopped for this month`, `Their loss reached the month's limit of ${inr(o.month.limit)}. None is bought for it until next month. The other options and the stock trades go on.`);
-  else quiet(s.clock.min < 560 ? 'Waiting for the first trade of the day' : 'No option trade yet today', `When a stock trade opens, one lot of its at-the-money option is bought here on paper, with the live option price. ${o.list ? 'Today\'s option list is loaded.' : 'Today\'s option list is read after the Kite login.'}`);
-  const v = { ...s, book: 'options', label: o.label, stats: o.stats, equity: o.equity, trades: o.trades, log: o.log, file: o.file, scfg: { trades: 2, position: 0 } };
-  renderBook(v);
-  $('bookNote').textContent = `options on paper, started with ${inr(o.stats.startCapital)}, one lot a trade; free now ${inr(o.free)}` + (o.month.limit && o.by.gapfade2 ? `; ${o.by.gapfade2.label.toLowerCase()} options this month ${sinr(o.month.net)}, ${o.month.stopped ? 'stopped until next month' : `stop at ${inr(-o.month.limit)}`}` : '') + (o.measured ? `; average slippage ${o.slipPct.toFixed(2)}% an order` : '') + (o.cooled != null ? `; IV ${o.cooled < 0 ? 'fell' : 'rose'} ${Math.abs(o.cooled).toFixed(1)}% during the trade on average` : '');
-  const tr = o.trades.filter(mine), day = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short', timeZone: 'Asia/Kolkata' });
-  $('tradeNote').textContent = tr.length ? `newest first, from ${o.file}` : '';
-  $('ledger').innerHTML = !tr.length ? '<div class="empty">No option trades yet. The first one comes with the next stock trade.</div>' : `<table class="ledger"><thead><tr><th>Day</th><th>Option</th><th>Strategy</th><th class="n">Bought</th><th class="n">Sold</th><th class="n">Move</th><th class="n">Cost</th><th class="n">Charges</th><th class="n">Slippage</th><th class="n">IV</th><th class="n">Net P&L</th><th class="n">Capital</th></tr></thead><tbody>` + tr.map(t => `<tr>
-      <td>${day(t.date)}</td><td class="sym">${optName(t)}</td><td>${esc(t.strategy)}</td><td class="n">${px(t.entryPrice)} <span class="mut">${hm(t.entryTime)}</span></td><td class="n">${px(t.exitPrice)} <span class="mut">${hm(t.exitTime)}</span></td>
-      <td class="n ${cls(t.movePctFinal)}">${pct(t.movePctFinal || 0)}</td><td class="n">${inr(t.entryPrice * t.qty)}</td><td class="n">${inr(t.charges.total)}</td><td class="n ${t.slippageRs == null ? '' : cls(-t.slippageRs)}">${t.slippageRs == null ? '<span class="mut">—</span>' : inr(t.slippageRs)}</td>
-      <td class="n">${t.ivEntry == null ? '—' : t.ivEntry.toFixed(1)} → ${t.ivExit == null ? '—' : t.ivExit.toFixed(1)}</td><td class="n net ${cls(t.netPnl)}">${sinr(t.netPnl)}</td><td class="n">${inr(t.capitalAfter)}</td></tr>`).join('') + '</tbody></table>';
-  renderLog(v);
-}
-$('optSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; OSEL = b.dataset.osel; renderAll(); $('optSel').querySelector(`[data-osel="${OSEL}"]`).focus(); });
 
 /* ---------- the diary: each day's net P&L on a month calendar, the day's trades, and your own note ---------- */
 let DY = { month: null, sel: null, who: 'stocks', real: null, note: null, dirty: false };
 const short = v => { const a = Math.abs(v), n = a >= 99950 ? (a / 1e5).toFixed(1) + 'L' : a >= 9950 ? (a / 1e3).toFixed(1) + 'K' : Math.round(a).toLocaleString('en-IN'); return (v > 0 ? '+' : v < 0 ? '−' : '') + n; };
 const dyMonth = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dyStep = (m, n) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7);
-/** The options are always on paper; the stocks show real or dry-run trades, never both together. */
-const isReal = keys => !!DY.real && !keys.includes('options');
 /** One day as the chosen books see it: net, trades, wins, what is still open, and why there was no trade. */
 function dyDay(s, date, keys) {
-  const x = s.diary.days[date] || {}, i = isReal(keys) ? 4 : 1, out = { net: 0, n: 0, w: 0, open: 0, why: '' }, st = [];
+  const x = s.diary.days[date] || {}, i = !!DY.real ? 4 : 1, out = { net: 0, n: 0, w: 0, open: 0, why: '' }, st = [];
   for (const k of keys) { const c = x[k]; if (!c) continue; out.net += c[i]; out.n += c[i + 1]; out.w += c[i + 2]; st.push(c[0]); }
   if (date === s.clock.date) for (const k of keys) {
-    const on = k === 'options' ? ((s.options || {}).open || []).map(o => o.net) : ((s.books[k] || {}).parts || []).filter(p => p.open && (p.open.mode === 'LIVE') === isReal(keys)).map(p => p.open.estNetPnl);
+    const on = ((s.books[k] || {}).parts || []).filter(p => p.open && (p.open.mode === 'LIVE') === !!DY.real).map(p => p.open.estNetPnl);
     for (const v of on) { out.net += v; out.open++; }
   }
   if (!out.n && !out.open && st.length) out.why = st.every(v => v === 'NO MARKET') ? 'Closed' : st.includes('MISSED') ? 'Missed' : 'No trade';
   return out;
+}
+const PEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l.7-3L10.8 2.900l2.300 2.300L6 12.300z"/></svg>';
+/** The engraved rosette of an old share certificate: one wavy ring, turned and shrunk many times. */
+function dyRose() {
+  const ring = (R, a, k, ph) => { let p = ''; for (let i = 0; i <= 240; i++) { const t = i / 240 * 2 * Math.PI, r = R + a * Math.sin(k * t + ph); p += `${i ? 'L' : 'M'}${(r * Math.cos(t)).toFixed(1)} ${(r * Math.sin(t)).toFixed(1)}`; } return `<path d="${p}Z"/>`; };
+  return `<g id="dyRose" fill="none" stroke="currentColor" stroke-width=".55">${Array.from({ length: 10 }, (_, i) => ring(150, 34, 12, i * Math.PI / 5)).join('')}${Array.from({ length: 8 }, (_, i) => ring(78, 26, 8, i * Math.PI / 4)).join('')}</g>`;
+}
+/** The month so far, day after day: the running total of the net P&L. */
+function dyLine(on) {
+  if (!on.length) return '<div></div>';
+  let c = 0; const v = [0, ...on.map(x => (c += x.net))], lo = Math.min(...v), hi = Math.max(...v), X = i => i / (v.length - 1) * 100, Y = q => 96 - 92 * (q - lo) / Math.max(1, hi - lo), pts = v.map((q, i) => `${X(i).toFixed(2)},${Y(q).toFixed(2)}`).join(' '), at = on.findIndex(x => x.date === DY.sel) + 1, dot = (i, k) => `<i class="${k}" style="left:${X(i).toFixed(2)}%;top:${Y(v[i]).toFixed(2)}%"></i>`;
+  return `<div class="dy-line ${c >= 0 ? 'cup' : 'cdn'}" role="img" aria-label="Running total of the month: highest ${sinr(Math.round(hi))}, lowest ${sinr(Math.round(lo))}, now ${sinr(Math.round(c))}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${Y(0).toFixed(2)} ${pts} 100,${Y(0).toFixed(2)}" fill="currentColor" fill-opacity=".16"/><line x1="0" x2="100" y1="${Y(0).toFixed(2)}" y2="${Y(0).toFixed(2)}" stroke="#A8B7CB" stroke-opacity=".5" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${at ? dot(at, 'at') : ''}${at === v.length - 1 ? '' : dot(v.length - 1, '')}</div>`;
 }
 function renderDiary(s) {
   const d = s.diary, today = s.clock.date, box = $('diary'), dates = Object.keys(d.days).concat(Object.keys(d.notes)).sort(), first = (dates[0] || today).slice(0, 7), last = today.slice(0, 7);
   G = null; $('two').hidden = true; $('orders').hidden = true;
   if (!DY.month) DY.month = last;
   const has = i => Object.values(d.days).some(x => Object.values(x).some(c => c[i] > 0)), both = has(5) && has(2); if (!both) DY.real = has(5); else if (DY.real == null) DY.real = s.live;
-  const all = d.books.map(b => b.key), stocks = all.filter(k => k !== 'options'), choice = [['stocks', stocks.length > 1 ? 'All stocks' : null], ...d.books.map(b => [b.key, b.label])].filter(c => c[1]); if (!choice.some(c => c[0] === DY.who)) DY.who = choice[0][0];
-  const keys = DY.who === 'stocks' ? stocks : [DY.who], M = DY.month, days = new Date(Date.UTC(+M.slice(0, 4), +M.slice(5, 7), 0)).getUTCDate(), list = [];
+  const all = d.books.map(b => b.key), choice = [['stocks', all.length > 1 ? 'Both' : null], ...d.books.map(b => [b.key, b.label])].filter(c => c[1]); if (!choice.some(c => c[0] === DY.who)) DY.who = choice[0][0];
+  const keys = DY.who === 'stocks' ? all : [DY.who], M = DY.month, days = new Date(Date.UTC(+M.slice(0, 4), +M.slice(5, 7), 0)).getUTCDate(), list = [];
   for (let i = 1; i <= days; i++) { const date = `${M}-${String(i).padStart(2, '0')}`; list.push({ date, i, wd: (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7, ...dyDay(s, date, keys) }); }
   const on = list.filter(x => x.n || x.open), green = on.filter(x => x.net > 0).length, net = on.reduce((a, x) => a + x.net, 0), n = on.reduce((a, x) => a + x.n, 0), w = on.reduce((a, x) => a + x.w, 0), best = on.reduce((a, x) => (!a || x.net > a.net ? x : a), null), worst = on.reduce((a, x) => (!a || x.net < a.net ? x : a), null);
   const cols = list.some(x => x.wd > 4 && (x.n || x.open)) ? 7 : 5, names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].slice(0, cols), weeks = [];
   for (const x of list) { if (!weeks.length || x.wd === 0) weeks.push([]); weeks.at(-1)[x.wd] = x; }
   const nice = date => new Date(istMs(date, '12:00')).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' });
-  const cell = x => { if (!x) return '<div class="dy-d out" aria-hidden="true"></div>'; const t = x.n + x.open, sub = t ? `${t} trade${t > 1 ? 's' : ''}${x.open ? `, ${x.open} open` : ''}` : x.why || (x.date > today || x.date < (dates[0] || today) ? '' : '');
-    return `<button type="button" class="dy-d ${t ? (x.net > 0 ? 'win' : 'loss') : 'none'}${x.open ? ' open' : ''}${x.date === today ? ' today' : ''}" data-day="${x.date}" aria-pressed="${DY.sel === x.date}" aria-label="${nice(x.date)}: ${t ? `${sinr(Math.round(x.net))}, ${sub}` : x.why || 'nothing'}${d.notes[x.date] ? ', has a note' : ''}"><span class="n"><span>${x.i}</span>${d.notes[x.date] ? '<span title="Has a note">✎</span>' : ''}</span>${t ? `<b>${short(x.net)}</b>` : ''}<span class="s">${sub}</span></button>`; };
-  const week = q => { const y = q.filter(x => x && (x.n || x.open)), v = y.reduce((a, x) => a + x.net, 0); return `<div class="dy-d dy-w"><span class="n">Week</span>${y.length ? `<b class="${cls(v)}">${short(v)}</b>` : ''}<span class="s">${y.length ? `${y.length} day${y.length > 1 ? 's' : ''}` : ''}</span></div>`; };
-  const dl = (k, v, m) => `<div><dt>${k}</dt><dd>${v}${m ? `<small>${m}</small>` : ''}</dd></div>`, html = `<div class="dy-top"><button type="button" class="dy-nav" data-go="-1" aria-label="Month before" ${M <= first ? 'disabled' : ''}>‹</button><button type="button" class="dy-nav" data-go="1" aria-label="Month after" ${M >= last ? 'disabled' : ''}>›</button><h1>${dyMonth(M)}</h1>
-    <div class="dy-sel" role="group" aria-label="Which trades">${choice.map(([k, l]) => `<button type="button" data-who="${k}" aria-pressed="${DY.who === k}">${esc(l)}</button>`).join('')}</div>${both && DY.who !== 'options' ? `<div class="dy-sel" style="margin-left:0" role="group" aria-label="Real or dry run"><button type="button" data-real="1" aria-pressed="${!!DY.real}">Real</button><button type="button" data-real="0" aria-pressed="${!DY.real}">Dry run</button></div>` : ''}</div>
-    <dl class="dy-sum">${dl('Net P&L', `<span class="${cls(net)}">${sinr(Math.round(net))}</span>`, DY.who === 'options' ? 'on paper, after charges' : DY.real ? 'real trades, after charges' : 'dry run, after charges')}${dl('Green days', on.length ? `${green} of ${on.length}` : '—')}${dl('Trades won', n ? `${w} of ${n}` : '—', n ? `${Math.round(w / n * 100)}%` : '')}${dl('Best day', best && best.net > 0 ? `<span class="up">${sinr(Math.round(best.net))}</span>` : '—', best && best.net > 0 ? dayMon(best.date) : '')}${dl('Worst day', worst && worst.net < 0 ? `<span class="dn">${sinr(Math.round(worst.net))}</span>` : '—', worst && worst.net < 0 ? dayMon(worst.date) : '')}</dl>
-    <div class="dy-cal" style="grid-template-columns:repeat(${cols + 1},minmax(0,1fr))">${names.concat('Total').map(x => `<div class="h">${x}</div>`).join('')}${weeks.filter(q => q.slice(0, cols).some(Boolean)).map(q => Array.from({ length: cols }, (_, i) => cell(q[i])).join('') + week(q)).join('')}</div>`;
-  if (!box.firstElementChild) box.innerHTML = '<div id="dyCal"></div><div class="dy-day" id="dyDay" hidden><h2></h2><div id="dyRows" class="scroll"></div><div class="dy-note" id="dyNote"></div></div>';
+  const top = Math.max(1, ...on.map(x => Math.abs(x.net))), shade = v => (v > 0 ? 't-w' : 't-l') + (Math.abs(v) > top * .66 ? 3 : Math.abs(v) > top * .33 ? 2 : 1);      // the bigger the day, the deeper its colour
+  const cell = x => { if (!x) return '<div class="dy-d out" aria-hidden="true"></div>'; const t = x.n + x.open, sub = t ? (x.open ? `${x.open} open${x.n ? `, ${x.n} closed` : ''}` : x.n === 1 ? '1 trade' : `${x.w} of ${x.n} won`) : x.why, ahead = !t && !x.why;
+    return `<button type="button" class="dy-d ${t ? (x.net > 0 ? 'win ' : 'loss ') + shade(x.net) : ahead ? 'none ahead' : 'none'}${x.open ? ' open' : ''}${x.date === today ? ' today' : ''}" data-day="${x.date}" aria-pressed="${DY.sel === x.date}" aria-label="${nice(x.date)}: ${t ? `${sinr(Math.round(x.net))}, ${sub}` : x.why || 'nothing'}${d.notes[x.date] ? ', has a note' : ''}"><span class="n"><span>${x.i}</span>${d.notes[x.date] ? PEN : ''}</span>${t ? `<b>${short(x.net)}</b>` : ''}<span class="s">${sub}</span></button>`; };
+  const week = q => { const y = q.filter(x => x && (x.n || x.open)), v = y.reduce((a, x) => a + x.net, 0); return `<div class="dy-d dy-w"><span class="n" aria-hidden="true"></span>${y.length ? `<b class="${cls(v)}">${short(v)}</b>` : ''}<span class="s">${y.length ? `${y.length} day${y.length > 1 ? 's' : ''}` : ''}</span></div>`; };
+  const dl = (k, v, m, bar) => `<div><dt>${k}</dt><dd>${v}${m ? `<small>${m}</small>` : ''}</dd>${bar == null ? '' : `<span class="dy-bar" aria-hidden="true"><b style="width:${Math.round(bar * 100)}%"></b></span>`}</div>`, tone = v => (v > 0 ? 'cup' : v < 0 ? 'cdn' : ''), arrow = q => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${q}"/></svg>`;
+  const html = `<div class="dy-cover"><svg class="dy-rose" viewBox="-200 -200 400 400" aria-hidden="true"><use href="#dyRose"/></svg>
+    <div class="dy-top"><h1>${dyMonth(M)}</h1><button type="button" class="dy-nav" data-go="-1" aria-label="Month before" ${M <= first ? 'disabled' : ''}>${arrow('M10 3 5 8l5 5')}</button><button type="button" class="dy-nav" data-go="1" aria-label="Month after" ${M >= last ? 'disabled' : ''}>${arrow('m6 3 5 5-5 5')}</button>
+      <div class="dy-sel" role="group" aria-label="Which trades">${choice.map(([k, l]) => `<button type="button" data-who="${k}" aria-pressed="${DY.who === k}">${esc(l)}</button>`).join('')}</div>${both ? `<div class="dy-sel" role="group" aria-label="Real or dry run"><button type="button" data-real="1" aria-pressed="${!!DY.real}">Real</button><button type="button" data-real="0" aria-pressed="${!DY.real}">Dry run</button></div>` : ''}</div>
+    <div class="dy-main"><div><p class="dy-net ${tone(net)}">${sinr(Math.round(net))}</p><p class="dy-cap">${!on.length ? 'No trades in this month' : `Net P&L after charges, ${DY.real ? 'real trades' : 'dry run'}`}</p></div>${dyLine(on)}</div>
+    <dl class="dy-sum">${dl('Green days', on.length ? `${green} of ${on.length}` : '—', '', on.length ? green / on.length : 0)}${dl('Trades won', n ? `${w} of ${n}` : '—', n ? `${Math.round(w / n * 100)}%` : '', n ? w / n : 0)}${dl('Best day', best && best.net > 0 ? `<span class="cup">${sinr(Math.round(best.net))}</span>` : '—', best && best.net > 0 ? dayMon(best.date) : '')}${dl('Worst day', worst && worst.net < 0 ? `<span class="cdn">${sinr(Math.round(worst.net))}</span>` : '—', worst && worst.net < 0 ? dayMon(worst.date) : '')}</dl></div>
+    <div class="dy-page"><div class="dy-cal" style="grid-template-columns:repeat(${cols + 1},minmax(0,1fr))">${names.map(x => `<div class="h">${x}</div>`).join('')}<div class="h wk">Week</div>${''}${weeks.filter(q => q.slice(0, cols).some(Boolean)).map(q => Array.from({ length: cols }, (_, i) => cell(q[i])).join('') + week(q)).join('')}</div></div>`;
+  if (!box.firstElementChild) box.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${dyRose()}</defs></svg><div id="dyCal"></div><div class="dy-day" id="dyDay" hidden><h2></h2><div class="dy-two"><div id="dyRows" class="scroll"></div><div class="dy-note" id="dyNote"></div></div></div>`;
   if (box.dataset.html !== html) { box.dataset.html = html; const f = document.activeElement, q = f && $('dyCal').contains(f) ? ['day', 'go', 'who', 'real'].filter(k => f.dataset[k] != null).map(k => `[data-${k}="${f.dataset[k]}"]`)[0] : null; $('dyCal').innerHTML = html; if (q) { const b = $('dyCal').querySelector(q); if (b && !b.disabled) b.focus(); } }
   dyDetail(s, keys, nice);
 }
 function dyDetail(s, keys, nice) {
   const d = s.diary, box = $('dyDay'), day = DY.sel; box.hidden = !day; if (!day) return;
-  const x = dyDay(s, day, keys), t = d.rows.filter(r => r[0] === day && keys.includes(r[1]) && !!r[2] === isReal(keys)).reverse(), label = k => (d.books.find(b => b.key === k) || {}).label || k;
+  const x = dyDay(s, day, keys), t = d.rows.filter(r => r[0] === day && keys.includes(r[1]) && !!r[2] === !!DY.real).reverse(), label = k => (d.books.find(b => b.key === k) || {}).label || k;
   box.querySelector('h2').innerHTML = `${nice(day)}${x.n || x.open ? ` <span class="${cls(x.net)}">${sinr(Math.round(x.net))}</span>` : ''}`;
   const html = (t.length ? `<table class="ledger"><thead><tr><th>Trade</th><th>Strategy</th><th class="n wide">In</th><th class="n wide">Out</th><th class="wide">Closed by</th><th class="n">Net P&L</th></tr></thead><tbody>${t.map(r => `<tr><td class="sym">${esc(r[3])}</td><td>${esc(label(r[1]))}</td><td class="n wide">${px(r[5])} <span class="mut">${hm(r[7])}</span></td><td class="n wide">${px(r[6])} <span class="mut">${hm(r[8])}</span></td><td class="why2 wide">${esc(exitWords(r[9]).replace(/^the /, '').replace(/^./, c => c.toUpperCase()))}</td><td class="n net ${cls(r[4])}">${sinr(Math.round(r[4]))}</td></tr>`).join('')}</tbody></table>` : x.n ? '<div class="empty">The single trades of this day are in the Excel files.</div>' : `<div class="empty">${x.why === 'Closed' ? 'The market was closed.' : x.why === 'Missed' ? 'Missed: the app was not running or not connected at the entry time.' : x.open ? '' : day > s.clock.date ? 'This day has not come yet.' : 'No trade on this day.'}</div>`) + (x.open ? `<div class="empty">${x.open} trade${x.open > 1 ? 's' : ''} still open, counted as if closed now.</div>` : '');
   if (box.dataset.rows !== html) { box.dataset.rows = html; $('dyRows').innerHTML = html; }
@@ -1080,10 +1072,8 @@ $('diary').addEventListener('click', async e => {
 function renderAll() {
   renderTabs(S); renderBar(S);
   if (!Object.keys(S.books).length) { G = null; $('orders').hidden = true; return quiet('Both strategies are switched off', 'Set GAPFADE2_ENABLED=1 or TRAP_ENABLED=1 in .env and restart the app.'); }
-  $('optSel').hidden = TAB !== 'options';
   document.body.classList.toggle('on-diary', TAB === 'diary'); $('diary').hidden = TAB !== 'diary';
   if (TAB === 'diary') return renderDiary(S);
-  if (TAB === 'options') return renderOptions(S);
   renderParts(view(S));
   const v = view(S); renderSheet(v); renderBook(v); renderLedger(v); renderLog(v);
 }
@@ -1139,7 +1129,7 @@ $('theme').addEventListener('click', () => {
   document.documentElement.dataset.theme = t; $('theme').setAttribute('aria-pressed', t === 'dark');
   try { localStorage.setItem('theme', t); } catch { /* private window: only until the page is closed */ }
 });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (['options', 'diary'].includes(TAB) ? renderAll() : (renderSheet(view(S)), drawCurve(view(S)))), 120); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (TAB === 'diary' ? renderAll() : (renderSheet(view(S)), drawCurve(view(S)))), 120); });
 load(); setInterval(load, 2000);
 </script>
 </body>
