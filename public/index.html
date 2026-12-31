@@ -467,7 +467,13 @@ function sheetSkeleton() {
   return sel => sh.querySelector(sel);
 }
 const costLine = (chg, label) => chg ? `<span>${label} <b>${inr(chg.total, 2)}</b></span><span>Brokerage ${inr(chg.brokerage, 2)}</span><span>STT ${inr(chg.stt, 2)}</span><span>Exchange ${inr(chg.exchange, 2)}</span><span>GST ${inr(chg.gst, 2)}</span><span>Stamp duty ${inr(chg.stamp, 2)}</span><span>SEBI ${inr(chg.sebi, 2)}</span>` : '';
-const sectorWord = t => t.sector ? t.sector[0] + t.sector.slice(1).toLowerCase() + ', ' : '';
+/** A line for the trade in place of how it was picked. The same trade keeps its line; a closed one gets a line for how it ended. */
+const LINES = {
+  open: ['Rules in. Emotions out.', 'The market talks. QuantBlock listens.', 'Calm code in a loud market.', 'No noise. No guesswork. Just the system.', 'One plan. One stop. Zero panic.', 'Built on data. Run on discipline.', 'Others react. We follow the plan.', 'Data picked it. Discipline holds it.'],
+  won: ['Plan made. Plan followed. Paid.', 'Quiet system. Loud result.', 'Discipline did the work today.', 'Trust the process. Bank the result.', 'In by plan. Out by plan. Green at the end.'],
+  lost: ['Took the hit. Kept the rules.', 'Some days the market wins. The plan stays.', 'Red day, same discipline.', 'One trade ends. The system goes on.', 'No revenge. No panic. Next trade.'],
+};
+const tagline = (t, closed) => { const set = LINES[!closed ? 'open' : t.netPnl > 0 ? 'won' : 'lost']; return set[[...`${t.date}${t.symbol}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % set.length]; };
 const signed = (v, d = 2) => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(d) + '%';
 const logWhy = s => ((s.log.find(e => e.date === s.clock.date && (e.event === 'NO TRADE' || e.event === 'MISSED')) || {}).detail);
 
@@ -489,9 +495,7 @@ function renderSheet(s) {
     q('.what').innerHTML = o
       ? `<span class="side ${t.side === 'bull' ? 'up' : 'dn'}">${sideWord(t.side, true)}</span> ${t.qty.toLocaleString('en-IN')} shares at ${px(t.entryPrice)} at ${hm(t.entryTime)}`
       : `<span class="side ${t.side === 'bull' ? 'up' : 'dn'}">${sideWord(t.side, true)}</span> at ${px(t.entryPrice)}, closed at ${px(t.exitPrice)} at ${hm(t.exitTime)} by ${esc(exitWords(t.exitReason))}`;
-    q('.why').textContent = s.book === 'gapfade2'
-      ? `${t.mode === 'LIVE' ? 'A real trade on your Zerodha account. ' : 'Dry run, nothing sent to Zerodha. '}${sectorWord(t)}opened ${signed(t.gapPct)} above yesterday's close${t.prevClose ? ' of ' + px(t.prevClose) : ''}, and its first 5-minute candle closed red${t.dayOpen && t.firstClose ? ` (${px(t.dayOpen)} → ${px(t.firstClose)})` : ''}: one of the ${s.scfg.trades} biggest gap-ups that started to fade. The stop sits ${Number(t.stopPctUsed).toFixed(2)}% above the fill (this stock's average day's range, 5% at most) and ${t.manualStop ? 'was moved by you' : 'is never moved by the app'}; ${t.target ? `your target is ${px(t.target)}` : 'no target'}; closed at ${cf.exitTime}.`
-      : `${t.mode === 'LIVE' ? 'A real trade on your Zerodha account. ' : 'Dry run, nothing sent to Zerodha. '}${sectorWord(t)}opened ${signed(t.gapPct)} above yesterday's close${t.prevClose ? ' of ' + px(t.prevClose) : ''}, then a 5-minute candle closed ${Math.abs(t.fallPct).toFixed(2)}% under the open${t.dayOpen ? ' of ' + px(t.dayOpen) : ''} on ${t.volumeTimes}× its normal volume: the buyers of the gap are trapped. The stop sits ${Number(t.stopPctUsed).toFixed(2)}% above the fill and ${t.manualStop ? 'was moved by you' : 'is never moved by the app'}; ${t.target ? `${t.manualTarget ? 'your ' : ''}target is ${px(t.target)}` : 'no target'}; closed at ${cf.exitTime}.`;
+    q('.why').textContent = `${t.mode === 'LIVE' ? 'A real trade on your Zerodha account. ' : 'Dry run, nothing sent to Zerodha. '}${tagline(t, !o)}`;      // how the stock was picked is not told on the page
     const net = o ? o.estNetPnl : t.netPnl, gross = o ? o.openPnl : t.grossPnl, chg = o ? o.estCharges : t.charges;
     q('.big').className = 'big ' + cls(net);
     q('.big').textContent = sinr(net);
