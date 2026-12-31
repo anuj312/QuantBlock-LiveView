@@ -97,6 +97,13 @@
   .two button[aria-pressed="true"] { background: var(--sheet); border-color: var(--ink); }
   .two .k { font-size: 13px; color: var(--graphite); grid-column: 1 / -1; }
   .two b { font-weight: 800; font-size: 17px; } .two .p { font-weight: 700; }
+  /* the options tab */
+  .opt + .opt { border-top: 1px solid var(--rule); }
+  .opt .head { padding: 24px 36px 4px; } .opt .sym { font-size: 34px; } .opt .sym small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--graphite); margin-left: 8px; }
+  .opt .what { font-size: 15px; margin-top: 8px; } .opt .pnl .big { font-size: 38px; } .opt .spark { display: block; width: 100%; height: 70px; margin: 10px 0 0; overflow: visible; }
+  .opt .figs { grid-template-columns: repeat(6, minmax(0, 1fr)); } .opt .fig .v { font-size: 17px; }
+  @media (max-width: 760px) { .parts button span:not(.flag) { display: none; } #optSel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #optSel button { padding: 9px 10px; display: block; } #optSel b { display: block; font-size: 14px; } #optSel .p { font-size: 13px; } #optSel .k { font-size: 11px; display: block; }
+    .opt .head { padding: 18px 18px 4px; } .opt .sym { font-size: 26px; } .opt .sym small { display: block; margin: 4px 0 0; } .opt .pnl .big { font-size: 28px; } .opt .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opt .fig, .opt .fig:first-child { padding: 12px 18px; border-left: 0; } }
   .drytag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--graphite); background: var(--pill); border-radius: 6px; padding: 3px 8px; margin: 0 0 12px; }
   .drytag.live { color: #fff; background: var(--loss-fill); }
   .cand .st { color: var(--graphite); font-size: 14px; } .cand .st.go { color: var(--ink); font-weight: 700; }
@@ -318,8 +325,10 @@
   <nav class="parts" role="tablist" aria-label="Strategy">
     <button role="tab" type="button" data-tab="gapfade2" aria-selected="true">Gap fade <span></span></button>
     <button role="tab" type="button" data-tab="trap" aria-selected="false">Gap trap <span></span></button>
+    <button role="tab" type="button" data-tab="options" aria-selected="false" hidden>Options <span></span></button>
   </nav>
   <div class="two" id="two" role="group" aria-label="Today's trades" hidden></div>
+  <div class="two" id="optSel" role="group" aria-label="Options of which strategy" hidden></div>
   <div class="problem" id="problem" hidden></div>
   <div class="notice" id="notice" hidden></div>
   <section class="sheet" id="sheet" aria-live="polite"></section>
@@ -360,7 +369,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sideWord = (side, past) => side === 'bull' ? (past ? 'Bought' : 'Buy') : (past ? 'Sold short' : 'Sell short');
 
 let S = null;          // last status
-let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
+let TAB = (() => { try { const v = localStorage.getItem('qblt-tab'); return ['gapfade2', 'trap', 'options'].includes(v) ? v : 'gapfade2'; } catch { return 'gapfade2'; } })();
 /** the status as one strategy sees it: its own trader, trade, book, log and settings */
 let PART = 0;          // which of the day's trades is on the sheet (the gap fade takes up to 2 a day)
 function view(s) {
@@ -373,23 +382,23 @@ const phaseOf = o => { const all = (o.parts || [o]).map(p => p.trader.phase); re
 const flagged = new Set();   // switch to a strategy once when it starts waiting for you (Place order, or an alert)
 function renderTabs(s) {
   const books = s.books, keys = Object.keys(books);
-  if (!books[TAB] && keys.length) TAB = keys[0];
+  const opt = s.options; if (!(TAB === 'options' ? opt : books[TAB]) && keys.length) TAB = keys[0];
   for (const k of keys) {
     const ph = phaseOf(books[k]), key = `${books[k].trader.date}-${k}-${ph}-${(books[k].trader.proposal || {}).symbol || ''}`;
     if (k !== TAB && ['PROPOSED', 'ALERT'].includes(ph) && !flagged.has(key)) { flagged.add(key); TAB = k; PART = 0; $('sheet').innerHTML = ''; G = null; LV = DRAG = ASK = null; }
   }
   for (const b of document.querySelectorAll('.parts button')) {
-    const k = b.dataset.tab, o = books[k];
+    const k = b.dataset.tab, o = k === 'options' ? opt : books[k];
     b.hidden = !o;
     b.setAttribute('aria-selected', k === TAB);
     if (!o) continue;
-    const sp = b.querySelector('span'), ph = phaseOf(o);
+    const sp = b.querySelector('span'), ph = k === 'options' ? '' : phaseOf(o);
     if (ph === 'PROPOSED') { sp.textContent = 'Place order?'; sp.className = 'flag'; }
     else if (ph === 'ALERT') { sp.textContent = 'Needs you'; sp.className = 'flag red'; }
     else { sp.textContent = inr(o.stats.capital); sp.className = cls(o.stats.capital - o.stats.startCapital); }
   }
-  document.querySelector('.parts').hidden = keys.length < 2;
-  if (books[TAB]) { $('dl').href = '/' + books[TAB].file; $('dl').setAttribute('aria-label', 'Download ' + books[TAB].file); }
+  document.querySelector('.parts').hidden = keys.length + !!opt < 2;
+  const on = TAB === 'options' ? opt : books[TAB]; if (on) { $('dl').href = '/' + on.file; $('dl').setAttribute('aria-label', 'Download ' + on.file); }
 }
 document.querySelector('.parts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.dataset.tab === TAB) return;
@@ -922,14 +931,56 @@ function renderLog(s) {
   const word = { ENTRY: 'Entry', EXIT: 'Exit', MISSED: 'Missed', 'NO TRADE': 'No trade', EXCEL: 'Excel edit', SIGNAL: 'Signal', ORDER: 'Order', STOP: 'Stop moved', TARGET: 'Target', ALERT: 'Alert', KILL: 'Kill switch', 'MONTH LIMIT': 'Month limit', 'DAY LIMIT': 'Day limit', 'F&O LIST': 'F&O list', KITE: 'Kite', RESTART: 'Restart', BREADTH: 'Breadth' };
   $('log').innerHTML = s.log.map(e => `<div class="ev"><div class="t">${esc(e.date)}</div><div class="t">${esc(e.time)}</div><div class="e">${esc(word[e.event] || e.event)}</div><div class="d">${esc(e.detail)}</div></div>`).join('');
   const c = s.scfg;
+  if (s.book === 'options') return void ($('rules').textContent = 'Options are on paper only: this tab cannot send an order, also when real orders are switched on. One lot is bought at the money when a stock trade opens and sold when it closes, at the prices waiting in the live order book. Slippage is the difference to the middle of the buying and the selling price. IV is the implied volatility: when it falls after the entry, the option loses value even if the stock does not move.');
   $('rules').textContent = s.book === 'gapfade2'
     ? `How the gap fade trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): at ${c.entryTime}, among F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute (20-day average) and opened more than ${c.minGapPct}% above yesterday's close, up to ${c.trades} with the biggest gaps whose first 5-minute candle closed red are sold short, ${lakh(c.position)} each. Stop: that stock's average day's range (14 days) above the fill, between 0.2% and 5%, never moved. No target; closed at ${c.exitTime}. ${c.limitExit && c.real ? `From ${c.limitExit} the stop order is changed into a limit order at the best buying price to save slippage; the app then watches the stop itself, and at ${c.exitTime} the same order becomes a market order. ` : c.limitExit ? `Dry run: from ${c.limitExit} a limit order waits at the best buying price to save slippage, and counts as filled only when the price goes past it; if not, the trade closes at ${c.exitTime} as usual. ` : ''}${c.monthLossLimit ? `It checks every minute: once the month's net loss, open trades included, reaches ${inr(c.monthLossLimit)}, it closes everything and takes no new trades until the next month. ` : ''}${c.dayLossLimit ? `It does the same for the rest of the day once the day's net loss reaches ${inr(c.dayLossLimit)}. ` : ''}${c.real ? `The stop-loss order sits at the exchange from the moment the entry fills${c.limitExit ? ` until ${c.limitExit}` : ''}. ` : 'Fills are worked out from the live order book, so slippage is an estimate of what real orders would have paid. '}Backtest 2020-2026: about 58 trades in 100 win and 63 of 84 months were positive, but some falls lasted months; a backtest is not a promise.`
     : `How the gap trap trades (${c.real ? 'REAL orders on your Zerodha account' : 'dry run, nothing is sent to Zerodha'}): from 09:20 to ${c.lastEntry} it watches F&O stocks priced ₹${c.minPrice} or more that trade ${lakh(c.minLiquidity)} or more a minute and opened more than ${c.minGapPct}% above yesterday's close. The first time a 5-minute candle closes ${c.dropPct}% or more under the day's open, on at least ${c.minVolume}× the volume normal for that time (last 20 sessions), the stock is sold short, ${lakh(c.position)} a trade, at most ${c.trades} a day. Not when the average F&O stock is down more than 1% since the open. Stop ${c.atrMult} average days' ranges above the fill, 6% at most, never moved; ${c.targetPct ? `target ${c.targetPct}%${c.limitTarget ? ' (a waiting limit order)' : ''}` : 'no target'}; closed at ${c.exitTime}. ${c.limitExit && c.real ? `From ${c.limitExit} the stop order is changed into a limit order at the best buying price to save slippage; the app then watches the stop itself, and at ${c.exitTime} the same order becomes a market order. ` : c.limitExit ? `From ${c.limitExit} a limit order waits at the best buying price to save slippage; it counts as filled only when the price goes past it. ` : ''}${c.real ? `The stop-loss order sits at the exchange from the moment the entry fills${c.limitExit ? ` until ${c.limitExit}` : ''}; the app watches the target. ` : 'Fills are worked out from the live order book. '}Backtest 2015-2026: 1,288 trades, 65% won, every year up; a backtest is not a promise.`;
 }
 
+/* ---------- the options tab: every stock trade once more as one lot of an option, on paper ---------- */
+let OSEL = 'all';
+const optName = o => `${esc(o.stock)} ${Number(o.strike).toLocaleString('en-IN', { maximumFractionDigits: 2 })} PE`;
+const dayMon = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+function spark(o) {
+  const p = o.path || []; if (p.length < 2) return '';
+  const v = p.map(x => x[1]).concat(o.entryPrice), lo = Math.min(...v), hi = Math.max(...v), t0 = p[0][0], t1 = p[p.length - 1][0], x = t => 1000 * (t - t0) / Math.max(1, t1 - t0), y = n => 66 - 62 * (n - lo) / Math.max(1e-9, hi - lo), up = p[p.length - 1][1] >= o.entryPrice;
+  return `<svg class="spark" viewBox="0 0 1000 70" preserveAspectRatio="none" role="img" aria-label="Option price from ${px(p[0][1])} to ${px(p[p.length - 1][1])}, bought at ${px(o.entryPrice)}"><line x1="0" x2="1000" y1="${y(o.entryPrice).toFixed(1)}" y2="${y(o.entryPrice).toFixed(1)}" stroke="var(--zero)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="${p.map(q => `${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--${up ? 'profit' : 'loss'})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function optCard(o, open) {
+  const net = open ? o.net : o.netPnl, fig = (k, v) => `<div class="fig"><div class="k">${k}</div><div class="v">${v}</div></div>`, iv = v => v == null ? '—' : v.toFixed(1) + '%', gap = open ? o.entrySpreadPct : o.exitSpreadPct ?? o.entrySpreadPct;
+  return `<div class="opt"><div class="head"><div><h1 class="sym">${optName(o)}<small>${esc(o.strategy)}, expires ${dayMon(o.expiry)}</small></h1>
+      <p class="what">Bought 1 lot (${o.qty.toLocaleString('en-IN')}) at ${px(o.entryPrice)} at ${hm(o.entryTime)}${open ? '' : `, sold at ${px(o.exitPrice)} at ${hm(o.exitTime)}${o.noBuyer ? ' (nobody was buying: last traded price)' : ''}`}</p></div>
+      <div class="pnl"><div class="big ${cls(net)}">${sinr(net)}</div><div class="sub"><b class="${cls(open ? o.movePct : o.movePctFinal)}">${pct(open ? o.movePct : o.movePctFinal)}</b>&nbsp; ${open ? 'net if sold now' : 'net after charges'}</div></div></div>${spark(o)}
+    <div class="figs">${fig(open ? 'Price now' : 'Sold at', px(open ? o.now : o.exitPrice))}${fig('Cost of the lot', inr(o.entryPrice * o.qty))}${fig('Stock', `${px(o.stockEntry)} → ${px(open ? o.stockNow : o.stockExit)}`)}${fig('Buy-sell gap', gap == null ? '—' : gap.toFixed(2) + '%')}${fig('IV', open ? iv(o.ivEntry) : `${iv(o.ivEntry)} → ${iv(o.ivExit)}`)}${fig(open ? 'Charges if sold now' : 'Slippage', open ? inr(o.charges.total) : o.slippageRs == null ? '—' : `<span class="${cls(-o.slippageRs)}">${inr(o.slippageRs)}</span>`)}</div></div>`;
+}
+function renderOptions(s) {
+  const o = s.options, keys = Object.keys(o.by), mine = x => OSEL === 'all' || x.key === OSEL || (o.by[OSEL] || {}).label === x.strategy;
+  if (OSEL !== 'all' && !o.by[OSEL]) OSEL = 'all';
+  G = null; $('two').hidden = true; $('orders').hidden = true;
+  const btn = (k, name, n, done) => { const on = o.open.filter(x => k === 'all' || x.key === k), net = done + on.reduce((a, x) => a + x.net, 0); return `<button type="button" data-osel="${k}" aria-pressed="${OSEL === k}"><span class="k">${n} closed${on.length ? `, ${on.length} open` : ''}</span><b>${esc(name)}</b><span class="p ${cls(net)}">${sinr(net)}</span></button>`; };
+  const sel = btn('all', 'Both', o.stats.trades, o.stats.netPnl) + keys.map(k => btn(k, o.by[k].label, o.by[k].trades, o.by[k].net)).join(''), box = $('optSel');
+  if (box.dataset.html !== sel) { box.dataset.html = sel; box.innerHTML = sel; }
+  const cards = o.open.filter(mine).map(x => optCard(x, true)).concat(o.trades.filter(t => t.date === s.clock.date && mine(t)).map(x => optCard(x, false)));
+  if (cards.length) $('sheet').innerHTML = cards.join('');
+  else quiet(s.clock.min < 560 ? 'Waiting for the first trade of the day' : 'No option trade yet today', `When a stock trade opens, one lot of its at-the-money option is bought here on paper, with the live option price. ${o.list ? 'Today\'s option list is loaded.' : 'Today\'s option list is read after the Kite login.'}`);
+  const v = { ...s, book: 'options', label: o.label, stats: o.stats, equity: o.equity, trades: o.trades, log: o.log, file: o.file, scfg: { trades: 2, position: 0 } };
+  renderBook(v);
+  $('bookNote').textContent = `options on paper, started with ${inr(o.stats.startCapital)}, one lot a trade; free now ${inr(o.free)}` + (o.measured ? `; average slippage ${o.slipPct.toFixed(2)}% an order` : '') + (o.cooled != null ? `; IV ${o.cooled < 0 ? 'fell' : 'rose'} ${Math.abs(o.cooled).toFixed(1)}% during the trade on average` : '');
+  const tr = o.trades.filter(mine), day = d => new Date(istMs(d, '12:00')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short', timeZone: 'Asia/Kolkata' });
+  $('tradeNote').textContent = tr.length ? `newest first, from ${o.file}` : '';
+  $('ledger').innerHTML = !tr.length ? '<div class="empty">No option trades yet. The first one comes with the next stock trade.</div>' : `<table class="ledger"><thead><tr><th>Day</th><th>Option</th><th>Strategy</th><th class="n">Bought</th><th class="n">Sold</th><th class="n">Move</th><th class="n">Cost</th><th class="n">Charges</th><th class="n">Slippage</th><th class="n">IV</th><th class="n">Net P&L</th><th class="n">Capital</th></tr></thead><tbody>` + tr.map(t => `<tr>
+      <td>${day(t.date)}</td><td class="sym">${optName(t)}</td><td>${esc(t.strategy)}</td><td class="n">${px(t.entryPrice)} <span class="mut">${hm(t.entryTime)}</span></td><td class="n">${px(t.exitPrice)} <span class="mut">${hm(t.exitTime)}</span></td>
+      <td class="n ${cls(t.movePctFinal)}">${pct(t.movePctFinal || 0)}</td><td class="n">${inr(t.entryPrice * t.qty)}</td><td class="n">${inr(t.charges.total)}</td><td class="n ${t.slippageRs == null ? '' : cls(-t.slippageRs)}">${t.slippageRs == null ? '<span class="mut">—</span>' : inr(t.slippageRs)}</td>
+      <td class="n">${t.ivEntry == null ? '—' : t.ivEntry.toFixed(1)} → ${t.ivExit == null ? '—' : t.ivExit.toFixed(1)}</td><td class="n net ${cls(t.netPnl)}">${sinr(t.netPnl)}</td><td class="n">${inr(t.capitalAfter)}</td></tr>`).join('') + '</tbody></table>';
+  renderLog(v);
+}
+$('optSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; OSEL = b.dataset.osel; renderAll(); $('optSel').querySelector(`[data-osel="${OSEL}"]`).focus(); });
+
 function renderAll() {
   renderTabs(S); renderBar(S);
   if (!Object.keys(S.books).length) { G = null; $('orders').hidden = true; return quiet('Both strategies are switched off', 'Set GAPFADE2_ENABLED=1 or TRAP_ENABLED=1 in .env and restart the app.'); }
+  $('optSel').hidden = TAB !== 'options';
+  if (TAB === 'options') return renderOptions(S);
   renderParts(view(S));
   const v = view(S); renderSheet(v); renderBook(v); renderLedger(v); renderLog(v);
 }
@@ -985,7 +1036,7 @@ $('theme').addEventListener('click', () => {
   document.documentElement.dataset.theme = t; $('theme').setAttribute('aria-pressed', t === 'dark');
   try { localStorage.setItem('theme', t); } catch { /* private window: only until the page is closed */ }
 });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (renderSheet(view(S)), drawCurve(view(S))), 120); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S && (TAB === 'options' ? renderAll() : (renderSheet(view(S)), drawCurve(view(S)))), 120); });
 load(); setInterval(load, 2000);
 </script>
 </body>
